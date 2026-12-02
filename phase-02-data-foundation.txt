@@ -1,0 +1,47 @@
+SUCHANA SMTTI — PHASE 02 DATA FOUNDATION
+Target: suchana-fresh
+Verified environment: Laravel 13.42.0, PHP 8.5.10, local SQLite
+
+DATA MODEL
+
+Accounts and access
+User profiles support username, mobile, locale, activity and primary training branch. Global role grants and branch-scoped grants use separate tables so a missing branch cannot accidentally duplicate or broaden a grant. Role-to-permission grants have unique pairs. The default seeder installs administrator, student and trainer role definitions and leaves account provisioning and permission grants to the authentication phase.
+
+Geography and catalogue
+Districts contain upazilas. Branches can reference an upazila and contain separate Bengali and English names and addresses. An admission offering is a unique session, branch and course combination. It owns the capacity and fee in minor currency units, with configurable stipend rules. A batch belongs to an offering and may be assigned to a trainer. An admission session owns its versioned Bengali and English declaration, field rules and document rules.
+
+Admissions and protected files
+An application references a specific offering and form version from the same session. A selected batch must belong to that offering. Composite foreign keys enforce these relations. A submission key is unique per applicant. Tracking numbers remain distinct after assignment. The model encrypts form data as an array and excludes the form data, submission key and snapshot from default serialization. Protect applicant values within the encrypted field. Keep non-personal admission rules, the approved fee and consent reference in the historical snapshot. File records store opaque keys, content type, dimensions, size, checksum and version. The separate admission_documents disk is private and cannot declare an automatic file-serving route. Approved owner/reviewer download actions belong to the admission phase.
+
+Payments and academic records
+Payment attempts store provider, environment and references separately. Uniqueness prevents transaction and provider-event reprocessing at the record level. A receipt must use an attempt belonging to its application, and each application can have one receipt. Refund records are separate from attempts. These tables store no payment credentials. Provider keys belong in protected environment or approved credential storage. Attendance supports one mark per student per session, and multiple scheduled slots per batch and date. Certificates have independent certificate numbers and verification codes. Manual issuance can link a holder and course without an application. Application-based issuance resolves the holder and course from the linked admission.
+
+Portal and operations
+Localized portal entries, public media, hierarchical menus and non-secret settings are separate from admissions, support records and notifications. Store approved drafts and published records with order and timestamps. Support messages and notification destinations have protected fields for later encrypted writes. Delivery and audit data support deduplication, operational status and sanitized request references.
+
+HISTORY AND TRANSACTIONS
+
+Keep branches with historical users or offerings and deactivate them to remove future choices. Use inactive or archive states for retained records. Published form revisions and submitted declarations remain historical records. Future submission, applicant decision, capacity, payment and attendance workflows must write their related records inside transactions. Approval requires a conditional capacity reservation and status update in the same transaction. Concurrent last-seat allocation, provider reconciliation, receipt issuance, and duplicate request behavior remain release checks for their own phases. Avoid deleting approved, paid, issued or historical records until retention and revocation policy are approved.
+
+ENVIRONMENT AND MIGRATION
+
+The local application uses suchana-fresh/database/database.sqlite and a separate local session cookie. PHPUnit uses SQLite in memory. A clean test database was migrated, rolled back by eight application migrations and migrated again. Run rollback against disposable or backed-up databases only. History and manually issued certificates require a compatible forward fix once real data exists.
+
+Use dedicated databases, storage, hostnames, session settings and application secrets for staging and production. Configure APP_DEBUG=false for production. Configure mail, queue, scheduler and alert settings per environment before enabling real communications. Test only the approved merchant sandbox in staging. Use shared durable storage when production has multiple app instances. The deployment environment and database engine other than local SQLite remain unverified.
+
+Phase 03 scope decision: the owner confirmed a fresh database and newly created records. Legacy data and backup import is out of scope for this project. The reference remains available for understanding functional behavior and API contracts.
+
+VERIFIED IN THIS PHASE
+
+- Eight app migrations applied to the fresh project's local database.
+- A separate SQLite database passed clean install, rollback, and reapply.
+- The default role seeder can repeat. It seeded three role definitions and zero accounts or grants.
+- Database tests rejected a form revision from another session, an unrelated batch, and a repeated application submission key.
+- The model stored the synthetic identity value as ciphertext and hid the protected payload from serialization. The private document disk is outside both public and automatically served local storage.
+- Database tests rejected reused payment transaction references, cross-application receipts, a second receipt for the same application, and duplicate attendance marks. A manual certificate without an application passed.
+- All 16 PHPUnit tests passed with 41 assertions. Pint passed and the fresh npm production asset build succeeded.
+- Local homepage and health endpoint returned HTTP 200 after schema changes.
+
+UNVERIFIED RELEASE GATES
+
+Business workflows, web and API permissions, full localization, pending institute content, live merchant access, staging services and production deployment remain separate later-phase gates. Phase 02 evidence covers the local data foundation.

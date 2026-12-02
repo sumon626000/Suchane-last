@@ -1,0 +1,43 @@
+@font-face {
+    font-family: 'Hind Siliguri';
+    src: url('/fonts/hind-siliguri/HindSiliguri-Regular.ttf') format('truetype');
+    font-display: swap;
+}
+
+.offline-page {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+    background: #f4f8f4;
+    color: #173523;
+    font: 1rem/1.6 'Hind Siliguri', system-ui, sans-serif;
+}
+
+.offline-card {
+    width: min(100%, 34rem);
+    box-sizing: border-box;
+    padding: clamp(1rem, 5vw, 2rem);
+    border: 1px solid #d5e2d7;
+    border-radius: .75rem;
+    background: #fff;
+}
+
+.offline-card img { border-radius: .55rem; }
+.offline-card h1 { font-size: clamp(1.5rem, 6vw, 2rem); margin: .45rem 0; }
+.offline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.offline-actions :is(a, button) {
+    font: inherit;
+    color: #08662d;
+    background: #fff;
+    border: 1px solid #196d38;
+    border-radius: .35rem;
+    padding: .45rem .8rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.offline-actions button[data-reconnect] { color: white; background: #087d34; }
+.offline-actions :focus-visible { outline: 3px solid #111; outline-offset: 2px; }

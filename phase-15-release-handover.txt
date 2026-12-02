@@ -1,0 +1,84 @@
+SUCHANA FRESH — PHASE 14 AND 15 RELEASE HANDOVER
+
+Scope and current status
+
+The application, public assets and fixtures belong to the independent suchana-fresh project. Local testing uses the new Laravel schema and its own database. Local QA evidence supports the browser/PWA behavior and APK packaging described below. Institute staging acceptance and production verification remain open. Use phase-01-features.csv as the feature-by-feature acceptance record and phase-01-audit.txt for the engineering evidence. Pass (local) means local evidence is available. An unverified mandatory gate stays open.
+
+Workspace deliverables
+- Laravel source under app, bootstrap, config, database, lang, public, resources and routes. Dependency definitions and lockfiles are at the project root. The environment template is .env.example.
+- API payloads, status codes and scopes are in phase-12-api-contract.txt.
+- PWA manifest at /manifest.webmanifest and service worker at /sw.js. The standalone experience uses one install identity across Bangla and English, links to courses, admission and tracking, and caches its bilingual offline page with the minimum static assets.
+- Android source, manifest and build pipeline are in resources/android.
+- Current signed local QA build is storage/app/private/android/qa-v2/suchana-qa-1.0.1.apk.
+- Nine browser screenshots under storage/app/private/release-evidence cover the Bengali and English home, applicant documents, both offline screens, submission confirmation, office review, trainer check-in and certificate. The captured applicant is synthetic.
+- Phase 13 operating and restore procedures remain in phase-01-audit.txt.
+
+Local web build and launch
+
+Use PHP 8.5.10 as tested, Composer 2, and a Node release supported by the locked Vite version. Use extensions required by Composer and the features you enable. This environment checked GD, fileinfo, PDO SQLite, PDO MySQL, ZIP, sodium, OpenSSL and mbstring.
+
+From the project directory, use composer install and npm ci, followed by npm run build. Create a private .env from .env.example for a fresh environment, set APP_URL and DB settings, and run php artisan key:generate once for that environment. Reuse the existing key when redeploying or restoring encrypted data. Prepare an empty SQLite file for local use, then run php artisan migrate --seed. The main seeder provisions definitions and navigation. Use php artisan office:create <approved-email> to provision an office account and complete the authenticator enrollment. To run local web use php artisan serve --host=127.0.0.1 --port=8002. Use php artisan schedule:work in a second process locally or an approved scheduler in deployment.
+
+PWA operation and QA
+
+Open the app through its normal HTTPS site or trusted loopback in local development. Use the browser install affordance, when available, or its Add to Home Screen option. After the first successful load, disconnect the device and open the app. The offline page uses the last visible display language and provides a Bengali/English switch and a retry action. The service worker uses network navigation, keeps protected data and POST requests out of offline storage, and replaces only its older shell cache. After reconnecting, reopen the confirmed draft or check payment status before retrying.
+
+Chrome loaded the standalone manifest, activated and updated the worker, and verified both offline languages at 320 px. The existing draft resumed after restoration of network access. In the isolated run, uploads succeeded during 350 ms latency and 18 KB/s upload throttling. An offline POST failed, the previously viewed private image remained unavailable, and the cache contained only five public support assets. Chrome rendering and responsive checks used 320, 390 and 1440 px. This runner did not expose the OS install command. The installed-device PWA workflow still needs verification.
+
+Chrome also exercised 24 public and 19 office navigation pages in both languages at 320 and 1440 px. The full clean-database regression ended with 112 PHPUnit tests and 1,457 assertions passing. Local two-worker tests cover concurrent replacement of a photo, concurrent form submission, and two reviewers competing for one seat.
+
+Android local QA installation and updates
+
+Package bd.suchana.smtii.qa is the loopback QA edition. The current APK is version 1.0.1, code 2, min SDK 26 and target SDK 36. APK Signature Scheme v2 and v3 verified. The version 1 and version 2 packages share the same QA signing certificate. Comparing package metadata and signatures verifies update eligibility. Actual install and update on a connected Android device remain pending.
+
+QA APK SHA-256
+    AEEB8C9CDFBD379BAD327654F0123D83EBAF57172DF6258B1F10142E5A0E0688
+
+QA signing certificate SHA-256
+    F80BDFEE3E1569A813308E2369C7B0AD53B7C8725EEB77133D902E14C0F041E8
+
+Run adb devices -l to select the authorized test device. Point the device to the local Laravel installation with adb -s <serial> reverse tcp:8002 tcp:8002. Use adb -s <serial> install -r <path-to-qa.apk>. Launch Suchana QA. Test login and language, the Android file picker and camera, image dimensions and NID upload, unavailable connection and draft recovery, external merchant handoff and return, on-device PDF and tracking, Android back and relaunch. Build a higher VersionCode with the same QA keystore to test update while preserving app data. Use only fixtures against the loopback build.
+
+Rebuild local QA with PowerShell from the project root:
+    .\resources\android\build.ps1 -LocalQa -VersionCode 3 -VersionName 1.0.2
+
+Release package and signing ownership
+
+The release package is bd.suchana.smtii. It requires an approved HTTPS origin and the institute's release keystore. Confirm package ownership before distribution. Keep the production signing key in institute-controlled custody with a backup and access record. Keep passwords in process environment or a secret manager. Set SMT_ANDROID_KEYSTORE_PASSWORD and optionally SMT_ANDROID_KEY_PASSWORD before building. The local QA key and package are separate from release custody.
+
+    .\resources\android\build.ps1 -BackendUrl https://<approved-domain> -Keystore <approved-keystore> -KeyAlias <approved-alias> -VersionCode <next-code> -VersionName <version>
+
+Add -VerifiedAppLinks when the approved HTTPS domain and signing certificate can be associated. The build produces assetlinks.json next to the APK. Publish the generated association at /.well-known/assetlinks.json on the approved HTTPS host and verify there are no redirects. Confirm the link routing on Android for tracking, certificate verification and merchant returns. Keep the package and signing key stable and increment versionCode on each update. Confirm the resulting fingerprint, alignment and v2/v3 signatures before distribution. The locally signed QA artifact uses loopback and supports a local USB-connected trial.
+
+Staging deployment and operator handoff
+
+1. Place a new release in an isolated staging workspace with an empty database and distinct secrets. Use a web server document root ending in public/. Configure HTTPS, APP_ENV=production, APP_DEBUG=false, APP_URL, secure cookies, and correct trusted proxies for the selected hosting stack. Prevent direct access to .env, source, logs and private storage. Configure the approved database, private disk, Chromium PDF runtime and the separate backup key. Keep credentials and actual applicant files out of source bundles and screenshot evidence.
+2. Install locked runtime PHP packages with composer install --no-dev --optimize-autoloader. Build frontend assets with npm ci and npm run build in the build environment. Deploy the artifacts. Run php artisan migrate --force and php artisan optimize in staging. Apply canonical definitions on a new environment. Configure the scheduler with schedule:run once a minute and complete mail and payment worker health checks. Ensure the host supports the approved maximum upload body, temporary files, output and process time.
+3. The institute supplies approved Bengali and English declaration and legal/Citizen Charter material, official partner URLs and access policy, and approves application rules, fees, certificate revocation policy and data retention. Finance supplies an authorized bKash/Nagad sandbox, callback/provider confirmation and live change approval. The operator owns the DNS/HTTPS, SMTP test inbox and alerts, recovery drill, scheduler, Android signing and deployment checklist.
+4. Office staff publish a branch and intake, versioned declaration and document rules. A first-time applicant completes registration, photo, signature and NID, consent, submission and tracking. An assigned trainer records attendance in the batch. Office staff check review history and issue the certificate. Run this with real operators without developer intervention. Verify the installed PWA and signed release APK on a physical device and validate payment browser return, native camera/file picker, PDFs and in-place update.
+5. Define the admission window, expected concurrent applicants and upload sizes with the institute. Run a representative non-production load test at those levels and record throughput, response percentiles, rejected requests, unique references, receipt count and seat invariants. Locally proved concurrency scenarios use small competing worker counts. Verify merchant idempotency with the real sandbox adapter and receipt reconciliation before enabling production’s merchant setup.
+6. Rehearse restoring the staging database plus uploads independently of production. Verify alerts are delivered to the approved recipient and rehearse failure and retry. Request live approval after all mandatory items have named evidence. Confirm the new release on the approved host with public and admin navigation, API authorization, application, certificate, email and explicitly authorized merchant smoke checks.
+
+Rollback
+
+Retain the previous build, version history and a verified pre-change encrypted backup. For a compatible schema, switch to the last approved app build, rebuild its caches, restart deployment processes and repeat smoke checks. Where data can diverge, enter the approved maintenance window and restore to a separate target first. Compare the application's recent payments, notifications, receipts and submissions against operator and provider records before changing live traffic. Use the separately protected APP_KEY and backup key. The local drill exercised cache creation and clearing, rollback and reapply of the latest migration, and isolated restore. Any destructive live schema or restore action requires explicit institute authorization.
+
+Dependency audit and patch approval
+
+The Composer platform checks passed. Composer audit against suchana-fresh/composer.lock found five published advisories in the locked runtime packages. Laravel Framework v13.42.0 permits both the installed Symfony minor and its 8.1.12 security patch. The fresh project lockfile is a workspace file outside the reference checkout's tracked files.
+
+- Symfony HttpKernel v8.1.11. CVE-2026-133743 (PKSA-k1tg-4k6j-w4xf).
+- Symfony Mailer v8.1.10. CVE-2026-133751 (PKSA-vqxj-j8fm-1q3k); CVE-2026-133755 (PKSA-9r8k-3vgs-8f3v).
+- Symfony Routing v8.1.11. CVE-2026-133746 (PKSA-pbtx-4qgh-mmkh); CVE-2026-133754 (PKSA-2vy6-qchn-f13r).
+
+Symfony released the fixes in 8.1.12 on 25 November 2026. This is a dependency-version finding. It has not been reproduced against the application. A targeted lockfile patch is awaiting owner approval under AGENTS.md. With approval, update the three packages and rerun Composer audit and the clean regression and deployment smoke. Production launch stays open while the advisories remain.
+
+Audited lockfile SHA-256
+    F45946FC154308FCD14DC741042A6FC722EEAC6A6BE1194A156FCE22835C90C1
+
+Official release notes
+    https://symfony.com/blog/symfony-8-1-12-released
+
+Launch status
+
+Local browser/PWA and Android build evidence are available. Pending acceptance includes closing the Composer advisories, the physical installed PWA and APK, institute-signed release, staging worker and user trial, SMTP and real merchant sandbox, approved admission and public content, admission-day load target, and final production deployment and smoke checks.

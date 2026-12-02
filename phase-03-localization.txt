@@ -1,0 +1,36 @@
+SUCHANA SMTTI — PHASE 03 LOCALIZATION COVERAGE
+
+TARGET AND DATA SCOPE
+
+Implementation target is suchana-fresh. The owner confirmed at Phase 03 that launch uses a new database with newly created records. Legacy imports are out of scope. A read-only query of the local fresh database found zero users, branches, courses, applications and certificates. The three role definitions come from the fresh project's own seeder. The two approved logo image files remain the only assets reused from the previous Suchana site.
+
+VERIFIED FOUNDATION
+
+I18N-PREFERENCE — Pass
+Bangla is the initial locale. The two supported values are bn and en. The preference persists in the current session and a language-only cookie. An authenticated account can save the choice in the fresh database. A subsequent session without a chosen locale uses the account preference. Unsupported locales are rejected.
+
+I18N-INLINE — Pass
+The fresh landing page has distinct Bengali and English copy, title, description, navigation names, alternative text and status announcements. The reusable control has a standard POST fallback. JavaScript changes the current page after saving the preference, without navigating or replacing unmarked input elements. An isolated Chrome run verified both switches, preservation of synthetic typed input, accessible navigation labels, and a clear error when the switch request failed. A complete EBT draft workflow belongs to the admissions phase and requires its own tests.
+
+I18N-VALIDATION — Pass
+Bengali validation, authentication, password-reset and pagination catalogs cover the framework's current English keys. Tests compare nested message keys, excluding the standard example custom line and field-name metadata. A sample required-field message was tested in both languages. New business rules require corresponding translations as the workflows are added.
+
+I18N-ERRORS — Pass
+Localized web pages preserve the HTTP status and relevant response headers. Tests verified Bengali and English 404, 429 Retry-After, and a production-style generic 500. API and JSON errors keep their structured response. A switch failure does not alter the language or typed input.
+
+I18N-FORMATS — Pass
+The shared formatter accepts Bengali input digits on explicit numeric fields. Currency display uses integer paisa before formatting and preserves calculation precision. Date display uses Asia/Dhaka and the selected language. Canonical IDs and API fields keep their original values.
+
+I18N-MAIL-LOCALE — Pass
+The notification layer can resolve a recipient's account language. Verified with a fake transport. Real delivery and every template remain checks for their own phase.
+
+I18N-FONTS — Pass
+Hind Siliguri regular and bold are served from local font files. An isolated browser loaded the font from suchana-fresh. The files and included OFL license come from the official Google Fonts repository at github.com/google/fonts/tree/main/ofl/hindsiliguri. Certificate and receipt PDF rendering require their own checks.
+
+WORKFLOW COVERAGE STILL OPEN
+
+I18N-FULL remains Not verified. Apply the localization foundation to every new public CMS screen, separate admin guard, student and trainer portal, EBT form, private upload and tracking flow, checkout and receipt, notices and mail templates, print/PDF, PWA and APK. Verify both locales as each feature is implemented. The institute supplies approved Bengali and English official copy, document rules, and the complete declaration. Its supplied names and entered data remain intact in both views. Cross-device and screen-reader workflow checks belong to the respective phases.
+
+EVIDENCE
+
+26 PHPUnit tests passed with 90 assertions. Pint, JavaScript syntax validation and the production asset build passed. Chrome verified the live language switch in both directions, no document reload, retention of test input, accessible labels, the local Bengali font, and feedback after a simulated connection failure.

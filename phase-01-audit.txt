@@ -1,0 +1,130 @@
+SUCHANA SMTTI — PHASE 01 REFERENCE AUDIT AND TRACEABILITY
+Audit date: 2026-11-30 (Asia/Dhaka)
+Reference: existing Suchana repository and running local app on port 8000
+Implementation target: suchana-fresh (independent Laravel 13.42.0, PHP 8.5.10, SQLite)
+Requirements: agreed conversation, 15-phase master prompt, EBT paper image, design and menu references
+
+DELIVERABLES AND COUNTS
+
+phase-01-features.csv — 101 tracked features, acceptance checks and target statuses.
+phase-01-routes.csv — 143 reference route entries. This includes 138 application entries, of which 90 are admin and five are API, and five framework or tooling entries. Each route has an ID, method, URI, handler, middleware and linked feature ID. GET|HEAD and PUT|PATCH are stored the same way the route list reports them. These are counts of route entries, not counts of features.
+phase-01-admission.csv — 55 admission checks covering paper form, online form, new requirements, document and consent rules. Each links to one or more feature IDs and records the outstanding institute decision where applicable.
+
+Source paths in the reference evidence column point to the original Suchana repository except where suchana-fresh is explicitly named. Use reference code to understand behavior and public contracts. Write all implementation code independently in suchana-fresh. Only the two approved logo image files are reused from the old site. Existing customer data, credentials and uploads remain separate. Any future data migration needs explicit approval and reconciliation.
+
+STATUS KEY
+
+Pass — evidence exists in the fresh application for this specific row.
+Fail — an executed fresh-app check did not meet the row's requirement.
+Not verified — construction, approved dependency or adequate acceptance evidence is still pending.
+An existing PHP test or a reference-route inventory is evidence for the baseline only. It does not pass the target feature.
+
+BASELINE TEST EVIDENCE
+
+Reference PHPUnit rerun: 53 passed, 1 failed, 54 total. The failure is Tests\Feature\ExampleTest::test_the_application_returns_a_successful_response. The in-memory test schema has no courses table, so the reference root request from this test returns 500. The running reference homepage separately returned 200. Keep this as a reference test-environment defect and migrate the fresh test schema whenever a new feature needs tables.
+
+Reference HTTP checks (read-only): home, About, courses, branches, notices, contact, registration, login, tracking, certificate verification, admin login, public course and notice APIs, sitemap, PWA manifest, offline page and service worker returned 200. Guest requests with Accept: application/json for apply, admin root/dashboard and both admin APIs returned 401. Role and workflow test cases are listed against matching features. No production requests, live credentials, provider calls or full authenticated browser walkthroughs were used for this audit.
+
+Fresh PHPUnit: 5 passed, 18 assertions. Live checks verified the home session path Bangla -> English -> Bangla, home CSS, the two logo responses and /up. The fresh SQLite base migrations have run. Both logo SHA-256 hashes matched the reference files. Only BASE-BOOT, BASE-LANDING, BASE-LOGOS and BASE-LOCALE have Pass. The full homepage, localization, responsive browser/device checks and other functional gates remain open.
+
+API COMPATIBILITY BASELINE (CODE EVIDENCE)
+
+POST /api/login: login and password strings. Valid active account returns token, token_type (Bearer), and user with id, name and role. Invalid credentials/inactive returns 401. Capture validation error shape and supported login identifiers in tests. Implement approved admin MFA/token changes with a documented client compatibility path.
+GET /api/courses: data array of active courses ordered by sort_order. Fields id, name_bn, name_en, level, duration_bn, duration_en, seats_total, seats_available, fee, stipend_male, stipend_female, application_deadline.
+GET /api/notices: data array of active notices ordered by published_at descending. Fields id, title_bn, title_en, body_bn, body_en, type, published_at.
+GET /api/admin/stats: courses, students, applications, pending, branches, certificates totals. Sanctum plus admin role middleware. Verify correct active admin token behavior on the new implementation.
+GET /api/admin/applications: optional status filter and latest 100. data includes id, application_no, full_name, mobile, status, course_id, user_id and created_at, plus course and user summaries. Verify how the old clients use those details and keep public disclosure separate.
+
+AUDITED IMPLEMENTATION RISKS TO CARRY FORWARD
+
+SECURITY: Preserve the separate public and admin sessions. The current API role middleware chooses a browser guard for the /api/admin paths while the routes declare Sanctum. Verify and correct identity selection in the fresh implementation. Add approved throttle, MFA/recovery and token lifecycle. Do not deploy demo user provisioning. Attachments and sensitive exports require explicit owner/role checks and audit.
+
+ADMISSION: The reference submit controller validates existence of course and batch independently. The new implementation must verify the selected branch, active course, batch, session, deadline and geography together on submit. Enforce approved duplicate policy and stable tracking references. Atomically update application and available seats. Verify repeat approvals, reversals and competition for the last seat. Capacity and stipend rules need institute approval.
+
+ACADEMIC: The reference trainer dashboard is a placeholder. Existing manual and QR attendance are separate flows. Enforce trainer assignment and student eligibility server-side for listing, writes and QR handling. Inspect how late, absent and present records enter summaries and exports.
+
+OPERATIONS: The scheduled backup currently copies an SQLite file. The target backup must cover its actual deployed database plus uploaded files and prove a restore. Keep protected PWA data out of public/offline caches. Test alert delivery and safe retries separately from fake transport evidence.
+
+OPEN MATERIALS AND DECISION OWNERS
+
+Institute admission office: Full approved EBT declaration in Bangla and English. The photographed final sentence is cut off. Confirm first session, eligibility/age reference, branch and course rules, stipend eligibility including third gender, and the distinction between online uploads and attested paper documents.
+Institute admission office and data owner: Confirm whether birth registration is an alternative, NID sides, accepted file formats and size limits, review permissions, sensitive-field retention and public tracking disclosure.
+Institute content owner: Confirm approved management images/roles, 3–4 PTH partner links, Citizen Charter labels, and Bengali and English public/legal material. Use available approved assets only.
+Institute finance or merchant account owner: Approve fees, refund policy, bKash/Nagad sandbox and live access. Share no passwords or credentials in audit files.
+Project owner / deployment operator: Confirm whether historical data is in scope, hosting and deployment authorization, mail and alert destinations, and Android signing-key custody and device acceptance.
+
+NEXT PHASE GATE
+
+Proceed with the agreed Phase 02 architecture and data plan. Preserve the feature, route and field IDs throughout the build. No launch status until all required feature gates have passing fresh-app evidence, including bilingual behavior, mobile and desktop checks, deployment, and rollback.
+
+PHASE 07 IMPLEMENTATION EVIDENCE
+
+The fresh Laravel application supports opening, saving and reopening a draft from a verified student admission selection. The form covers the EBT names, contacts, identity, date of birth and calculated age, gender, disability, present and permanent addresses in both languages, education and the selected intake. Office staff configure the bilingual declaration, document rules and stipend-bank requirements on a form version. The saved draft references that version and records when the applicant consents. Accepted changes to the draft or its attachments can require fresh consent.
+
+Photo and signature uploads require 300 × 300 and 100 × 80 pixels respectively. JPG, PNG and WebP are accepted for images. Identity and other configured attestations also accept PDF. Each file has a 2 MiB limit. The form shows its online and physical requirements separately. It offers image previews, cropping, file replacement and specific validation messages. Application files are encrypted in private storage. Only the owning student can open them through the Phase 07 routes. PDF attachments download, and the form checks attachment integrity before recording consent.
+
+77 PHPUnit tests and 829 assertions passed. Chrome passed a full office publication to student draft test against an isolated SQLite database. It covered required-field errors, bilingual switching, responsive checks at 320, 390 and 1440 pixels, persistent address copy, wrong-size rejection followed by crop and upload, NID preview, versioned consent and print layout. Pint, Blade compilation, JavaScript syntax and the Vite build passed. The regular local database contains 31 public assets and no test users, applications or published intake sessions.
+
+The office still needs to supply the full approved declaration in both languages, the actual session dates and age reference, applicable document rules and stipend eligibility. Qualification criteria remain office policy. Phase 08 covers final submission, tracking and scoped office review. The payment workflow has a later phase.
+
+PHASE 08 IMPLEMENTATION EVIDENCE
+
+Students submit a validated and consented draft, see the persisted tracking number, and recover that same number when retrying. The application list and private preview show the current status and next action. The public tracking endpoint accepts both the historic application number input and the new reference input, returning status only. Historical reference and status compatibility was checked with synthetic records. The fresh database has no imported legacy applicants.
+
+Authorized office staff search by tracking number, account name or mobile and filter by status, branch, course and session. The same filters apply to the CSV. Office staff open the original application and permitted attachments, print its details, verify or approve it, request a correction, waitlist it or cancel it with a reason. Correction and resubmission retain the original reference and create an auditable history. Seat reservation and release share the decision transaction. A simultaneous test used separate processes and SQLite connections for two approvals competing for one seat. Exactly one application gained the seat. Application email delivery is tracked in Phase 11.
+
+PHASE 09 IMPLEMENTATION EVIDENCE
+
+The application preview presents the fee and the selected intake's payment timing and instructions. Free applications need no payment attempt. Configured bKash and Nagad checkout options use provider-bound profiles, encrypted credentials and immutable attempt amounts. A browser return triggers the gateway check. An uncertain or mismatched attempt stays open for reconciliation. A verified payment creates one private printable receipt. The merchant dashboard includes filtered CSV, a reference-recovery action and audited history for refunds already confirmed in the merchant portal. Scheduled reconciliation processes open attempts that have a known gateway reference.
+
+89 PHPUnit tests passed with 1038 assertions. Chrome verified the real browser journey from publishing an intake through registration, submission, public tracking, branch-authorized review and student confirmation, including the free payment path and both admin configuration forms. The merchant adapters were tested using simulated HTTP responses and test RSA keys. Real bKash and Nagad sandbox and authorized live verification remain pending. The institute needs its approved merchant credentials, the supported checkout contract, and registered HTTPS callback and IP settings where required.
+
+PHASE 10 IMPLEMENTATION EVIDENCE
+
+The student dashboard lists applications and next actions with branch and batch, payments with receipts, course attendance, and permitted certificates. The profile allows the student to update their name and private photo. Changing login contacts or password requires the current password, releases older credentials, and preserves the current authenticated session. The trainer dashboard shows assigned active batches. Manual entry accepts present, absent and late and keeps a timestamped correction history.
+
+QR check-in uses a random, expiring code tied to the batch, session and authorized trainer. An approved student in that batch can check in once. The app handles code rotation, expiry, close and trainer reassignment. The scan page provides browser camera capture where supported as well as a phone camera link and code input. The office report and CSV share the same status, date, course, batch and branch filters. Chrome verified trainer assignment and student check-in through a generated QR link, and the same result in student and office pages and CSV. An independent decoder confirmed the exact payload in QR versions 4, 5 and 6. Physical phone camera checks remain open.
+
+PHASE 11 IMPLEMENTATION EVIDENCE
+
+Authorized staff can issue certificates manually or from selected approved applicants after confirming training completion. Issuance is idempotent. Authorized viewers can print, download the generated Bengali or English PDF or download an uploaded signed replacement. Public verification supports the historic number URL and the new QR URL and shows minimal certificate details. Staff can feature eligible records in the public showcase. The available private and public views handle previously revoked records. New revocation and reissue actions require the institute's approved policy. Generated PDFs use the bundled Hind Siliguri font and a local Chromium binary.
+
+Public contact messages create encrypted office inbox records with a support reference. An authorized office user can resolve or archive a ticket. Administrators can edit bilingual mail templates, queue approved published notices, review delivery logs and retry failed messages. Registration, submitted or corrected applications, office confirmation, admission decisions, certificate issuance and support messages write deduplicated delivery records. The scheduled worker handles delivery after the data commits. An uncertain delivery requires transport confirmation before retry. Local array transport records simulation rather than delivery.
+
+100 PHPUnit tests passed with 1238 assertions. Chrome verified trainer and student flows, the responsive report, certificate issuance, downloadable PDF, public verification, the support inbox and the email queue. PHP formatting, Blade compilation, JavaScript syntax, the Vite build and the local HTTP checks passed. The regular local database has 31 public images and no test students, attendance, certificates, support messages or email jobs. The local scheduler is running with Laravel's array mail transport. Real staging delivery requires an approved SMTP transport and test inbox.
+
+PHASE 12 IMPLEMENTATION EVIDENCE
+
+The fresh implementation serves the historic login, course catalogue, notice catalogue, administrator statistics and application list paths. Responses preserve field names and compatible types. Office API requests require a Bearer token, its endpoint scope, and a current global-admin permission. The browser office login is not accepted as an API credential. Accounts disabled or changed in the office immediately lose token access. The token manager issues short-lived tokens after office MFA and password confirmation, shows the secret at creation, and records scope, expiry, last use and revocation.
+
+Contract tests cover the five routes, the public filters, submitted application counts, field types, restricted data, token use and rejected requests. Chrome verified the responsive token manager, MFA, limited-scope authorization, one-time display and revocation, including an Android user agent. The signed APK acceptance check remains in Phase 14. See phase-12-api-contract.txt.
+
+PHASE 13 IMPLEMENTATION EVIDENCE
+
+Field and service errors have Bangla and English recovery guidance. HTTP failures return a server-generated request reference. Operation events record the reference, category and named route without storing request bodies, secrets or personal data. The office operations screen displays health, backup status and incidents. Incident checks cover database, storage, backup keys, repeated failures, scheduled work, failed or uncertain mail and unresolved payments. Repeated occurrences are grouped and the outbox queues one alert per incident opening. The alert and reopen drill used Laravel's local array transport. Staging SMTP receipt still needs a verified transport and approved recipient.
+
+Daily backup runs at 02:00 Asia/Dhaka. An authorized administrator can queue, download and delete encrypted backups. The archive protects a database snapshot and the referenced assets, and authenticates each entry. Archive retention defaults to 30 days. The regular local scheduled backup was queued, processed and restored into an isolated location with its SQLite database and 32 media files. A separate SQLite drill reopened a submitted application, private image, payment receipt and uploaded certificate PDF, rejected a truncated backup, and verified retention and session/job isolation. An independent MariaDB drill ran all fresh migrations, created and encrypted a native dump, imported it into a second empty database and confirmed the fixture and queue quarantine. PostgreSQL and a deployment environment still require their own restore rehearsal.
+
+Operations handover
+
+The Phase 12–13 regression run passed all 107 PHPUnit tests with 1,374 assertions. Pint, Blade compilation, the JavaScript syntax check, the Vite build and the final Chrome authorization check passed.
+
+Production needs a separate base64-encoded 32-byte SMT_BACKUP_KEY, stored outside source along with the original Laravel APP_KEY used for encrypted records. Preserve both with authorized operators. Set SMT_BACKUP_RETENTION_DAYS when the institute approves a different retention period. Set SMT_OPERATIONS_ALERT_EMAIL with an approved SMTP transport and test recipient. For MariaDB/MySQL or PostgreSQL, ensure the matching dump and restore clients are installed. SMT_MYSQLDUMP and SMT_PG_DUMP can point to the dump executables. Protected archives live under storage/app/operations/backups. Run Laravel's scheduler continuously or schedule php artisan schedule:run once a minute.
+
+Use php artisan operations:backup to queue an immediate snapshot and php artisan operations:backup-work to process it. The dashboard records the outcome. After correcting the cause of a failed scheduled snapshot, use php artisan operations:backup --scheduled --retry-failed to retry today's record. The dashboard preserves incident events.
+
+Run php artisan operations:restore <archive-path> <new-drill-name> against an isolated workspace to verify and extract into storage/app/operations/restores/<new-drill-name>. SQLite is verified and quarantined during extraction. For MariaDB/MySQL, use the matching mysql or mariadb client to import db/database.sql into a dedicated empty restore database, then apply db/restore-safety.sql to that same database. For PostgreSQL, use pg_restore with an explicit database on the isolated server, then psql with ON_ERROR_STOP to apply db/restore-safety.sql. Restore media from media/<disk> into isolated disk roots. Keep the target private with the scheduler and outbound email and payment disabled while validating records and attachments. Require a separate staging rehearsal and authorization before operating against a live environment.
+
+PHASE 14 IMPLEMENTATION EVIDENCE
+
+The bilingual PWA has a stable install identity, 192 px and 512 px icons, a separate maskable icon, standalone display and shortcuts for courses, admission and tracking. Chrome loaded the manifest, activated the worker and replaced a previous shell cache while preserving an unrelated cache. With the isolated web server stopped, a previously viewed private attachment was unavailable and an attempted application POST failed. The cached offline page showed in both languages and recovered the server-confirmed draft after reconnecting. All cache entries were public files from the explicit five-item allowlist. The device's installed-app workflow is still open.
+
+The Android project uses the same Laravel routes for sign-in, language, uploads, payment state, PDF and tracking. It includes a native file picker and camera permission, external HTTPS merchant navigation and PDF viewing. The loopback QA package is bd.suchana.smtii.qa. Version 1.0.1 built successfully and passed zip alignment and v2/v3 verification. Its package identity and certificate match the previous version, with a higher version code. Android app install, native camera, protected file handling, merchant return, PDF and update are still pending on physical hardware. The production application id is bd.suchana.smtii and requires an institute-approved HTTPS origin and signing key.
+
+PHASE 15 LOCAL RELEASE EVIDENCE
+
+In the clean regression run 112 PHPUnit tests and 1,457 assertions passed. Chrome rendered 24 public and 19 office navigation pages in Bangla and English at 320 and 1440 px. Applicant and reviewer workflows also checked a 390 px viewport. Local browser evidence covers MFA, publication, registration, EBT upload and recovery, tracking, office approval and the no-fee path. The two-worker tests verified one current attachment version after concurrent replacements, a single reference and notification for repeated concurrent submissions, and only one approval for the final seat. Simulated provider tests verify duplicate callbacks produce only one receipt.
+
+In a separate Chrome run, an office administrator assigned a trainer, the trainer opened a QR window, the student checked in, and the office report and CSV recorded the mark. The same run issued and rendered a certificate PDF, verified the public certificate link, created a support request and opened its queued email record.
+
+An isolated production-mode configuration exercised new migrations, 150 cached routes, HTTPS Laravel request smoke and rollback followed by reapplying the last migration. The rehearsal database was separate from the running local portal. Composer platform requirements, Pint, JavaScript syntax, Blade rendering and Vite build passed. npm audit reported zero advisories. Composer audit reported five advisories affecting Symfony HttpKernel, Mailer and Routing. The pinned fixes require approval under AGENTS.md. See phase-15-release-handover.txt for the APK, dependency evidence, screenshots, launch gates and rollback steps.

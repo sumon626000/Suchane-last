@@ -1,0 +1,33 @@
+SUCHANA SMTTI — PHASE 06 BRANCH, COURSE, BATCH AND ADMISSION SESSION MANAGEMENT
+
+LOCAL IMPLEMENTATION
+
+The independent suchana-fresh application runs at http://127.0.0.1:8002. The verified office dashboard links to branch, course, district, upazila, session and report pages according to the office role. The local database retains four demo branches, two demo courses and 31 previously imported public images. It contains no test users or published intake sessions. The browser test used a separate temporary SQLite database.
+
+BRANCHES AND COURSES
+
+Office administrators can add and edit districts and upazilas, including display order. A location linked to another record is protected against removal. New active branches require a matching district and upazila. Existing active demo branches with unspecified locations remain editable. The selector shows matching upazilas and the server checks the pair again.
+
+Branch and course editing covers unique codes, bilingual names and details, display order and activity. Branches have contact and map settings. Courses have level, duration, description and eligibility. Images can be uploaded, previewed, removed or copied from a published image link on this portal. Images for inactive courses and branches are withdrawn from public pages. Reactivating an existing record can restore its retained image. Branches and courses are retired by deactivation so historical references remain available.
+
+ADMISSION SESSIONS AND BATCHES
+
+Officers create sessions with Dhaka-local opening and closing times and an age reference date. Each branch and course offering has its own total seats, remaining seats, BDT fee and approved stipend amounts. Monetary values are stored as integer paisa. Batch records carry bilingual schedules and optional active trainers from the same branch. The server checks scope, duplicate combinations, retained seat obligations and total active batch capacity.
+
+Office staff create numbered form versions containing bilingual eligibility, declarations and document rules. The version stores a 300 × 300 photo, a 100 × 80 signature and the chosen identity document requirement. A newer published version applies to new selections. Historical versions and linked application records remain intact. Publication requires an active branch/course offering and a published form version. Scheduled sessions become publicly selectable only during their published time window.
+
+Students register at an active branch and can validate eligible course and batch selections for that branch. The server rechecks the exact branch, course, offering, session, batch, active status, deadline and remaining seats. A new form version or a closed or deactivated offering invalidates a saved selection. Seat reservation and application submission belong to the application lifecycle.
+
+REPORTS AND PERMISSIONS
+
+Central office staff manage courses, geography and sessions. Branch managers can edit their assigned branches and offerings within accessible sessions and assign eligible trainers. Branch reports and CSV exports follow the user's reporting scope. Exports provide student lists, application references and branch totals. Catalogue changes and exports appear in the office audit history.
+
+VERIFICATION
+
+65 PHPUnit tests passed with 654 assertions. Pint, Blade compilation, JavaScript syntax and the Vite build passed. The office-to-student gate verified branch and session publication, registration at that branch, valid batch selection and rejection of new selections following branch deactivation. Tests also verified preservation of the existing student relationship and a historical application, invalid geography, cross-branch permissions, wrong-trainer denial, exact deadline behavior, image permissions, fee precision, version immutability and scoped CSV export.
+
+Chrome verified the real office forms through authenticator sign-in, creation of the directory and session records, policy and session publication, student registration and selection, bilingual switching, deactivation and reports. Catalogue screens were checked at 320, 390 and 1440 pixels. Public pages remain usable with the existing demo data.
+
+LATER ACCEPTANCE
+
+The institute supplies approved geographic records, actual admission terms, fees, stipend amounts and full bilingual declaration before it publishes a real intake. Phase 07 covers entry and validation of the complete EBT application and its uploads.

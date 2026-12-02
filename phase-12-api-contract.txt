@@ -1,0 +1,36 @@
+SUCHANA FRESH — PHASE 12 API CONTRACT
+
+Client protocol
+
+Send Accept: application/json. Use Content-Type: application/json for the login body. Use Accept-Language: bn or en for human-readable messages. The five stable paths remain under /api. Field names, role/status values and numeric types are independent of the display language. Encode dates as ISO 8601 and send credentials and tokens only through HTTPS outside local development.
+
+For protected routes send Authorization: Bearer <token>. A browser session alone gives no API access. Existing clients moving from the old backend must sign in again on the fresh installation. The API requires its newly issued tokens and does not depend on legacy database records. Admin requests additionally require an enabled global administrator with the endpoint permission, and the corresponding token scope.
+
+Existing endpoints
+
+POST /api/login
+JSON object with login and password strings. Supply mfa_code as a six-digit string for office access. A successful response is HTTP 200 with token (string), token_type ("Bearer"), expires_at (ISO 8601 string) and user {id (integer), name (string), role ("admin", "staff", "trainer" or "student")}. Login-issued office tokens expire in 4 hours. Other login tokens expire in 24 hours. HTTP 422 with code MFA_REQUIRED requests a current authenticator code. HTTP 403 with code MFA_ENROLLMENT_REQUIRED directs the user to enroll through the office website. The standard 422 response has field errors for malformed input. Recovery codes can be used through the office sign-in flow.
+
+GET /api/courses
+HTTP 200 with {"data": [...]}. Active courses are ordered by display position then id. Each item contains integer id, bilingual string name_bn and name_en, nullable strings level, duration_bn and duration_en, integer seats_total and seats_available, string fee, stipend_male and stipend_female, and nullable ISO 8601 application_deadline. Amounts are decimal strings in taka with two fractional digits. Seats sum across currently open offerings. Fee, stipends and deadline use the offering with the earliest closing date, then branch position and offering id. The legacy deadline encodes the Dhaka calendar date at UTC midnight. With no open offering, the totals and amounts are zero and the deadline is null. The selected branch and intake on the admission site determine the individual applicant's fee, eligibility and deadline.
+
+GET /api/notices
+HTTP 200 with {"data": [...]}. Published, unarchived notices are sorted newest first by publication time then id. Fields are integer id, title_bn and title_en, nullable body_bn and body_en, string type, and ISO 8601 published_at. The office can set a legacy notice type. The fallback type is "general".
+
+GET /api/admin/stats
+HTTP 200 object with integer courses, students, applications, pending, branches and certificates. Application totals count submitted records. Pending includes statuses pending and submitted in storage. Requires stats.read and the reports.read office permission.
+
+GET /api/admin/applications
+HTTP 200 with {"data": [...]}. Up to 100 submitted records sorted by creation time and id descending. Optional query string status filters the list. The public values pending and verified cover stored submitted and under_review respectively. Each item contains integer id, string application_no, string full_name, nullable string mobile, string status, integer course_id and user_id, ISO 8601 created_at, course {id (integer), name_bn (string)} and user {id (integer), name (string)}. The response excludes identity numbers and attachments. Requires applications.read and the applications.review office permission.
+
+New/additional client endpoints
+
+GET /api/me returns HTTP 200 and the user object under the user key. DELETE /api/token revokes the calling token and returns HTTP 204 with an empty body. Both require an active token with session.read. The token ceases to authorize requests once revoked. The authenticated office page /admin/api-tokens can issue 1–24-hour tokens with selected scopes, show creation/expiry and most recent use, and revoke the owner's tokens. Office issuance requires the current password and office MFA. The plaintext value appears at issuance. The database stores a digest. A user can hold up to 20 active tokens.
+
+Errors and correlation
+
+HTTP 401 indicates invalid credentials, a missing/invalid/expired/revoked token, or an inactive account. HTTP 403 indicates an insufficient permission, an insufficient token scope, or required office MFA enrollment. HTTP 422 indicates invalid input or a missing/invalid MFA code. HTTP 429 indicates throttling. The public data endpoints return an empty data array when no entries qualify. Keep X-Request-Id for support. Exception responses include a reference alongside the localized message and retain field errors for validation. Never log the Authorization header or full protected responses in clients.
+
+Verification
+
+PHPUnit verifies the contract with isolated records. Chrome checked office MFA, mobile-size pages and the protected API using an Android user agent. The signed Android application and physical device authorization are Phase 14 acceptance gates.

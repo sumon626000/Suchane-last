@@ -1,0 +1,29 @@
+SUCHANA SMTTI — PHASE 04 RESPONSIVE PUBLIC PORTAL AND CMS
+
+LOCAL PROJECT
+
+The implementation lives in suchana-fresh and runs at http://127.0.0.1:8002. It uses the fresh project's own SQLite database. The two previously approved logo images are the only assets carried over from the original site. Its code and records were not imported. The local database contains zero users, branches, courses, applications, CMS entries and uploads. The fresh seeder supplies menu definitions and access roles.
+
+PUBLIC WEBSITE
+
+The design uses locally hosted Hind Siliguri, green navigation and panel headings, a charcoal-gray masthead, and cards with light and dark themes. Management cards sit to the right on desktop and below the main sections on mobile. The two logos load as defaults. Approved replacements can be uploaded by an authorized editor.
+
+The home page displays published notices, batches from open sessions, course and branch previews, service links, and management profiles. Published images can populate banners, galleries and the public certificate showcase. The course catalogue lists active courses and displays their description, duration, qualification requirements, and the current fee and deadline by branch. The branch directory displays active branch addresses and contact links. The displayed institute support address defaults to help@suchana.bd and changes through the shared CMS setting.
+
+Bangla and English content is available on About, Services, Notices, Downloads, Laws and Policies, Gallery, PTH, Research and Studies, Citizen Charter, Contact, FAQ, Privacy, Terms, Management and certificate information pages. The sitemap includes published public records and active courses. Public certificate pages provide information. Certificate issuance, lookup and download of an individual's certificate are later workflows.
+
+CONTENT MANAGEMENT
+
+The protected /admin/portal/contents area supports bilingual entries, drafts, previews, immediate publication, Dhaka-time scheduling, editing and archiving. Menu controls cover bilingual labels, submenu grouping, links, order and visibility. Settings cover the support address, default theme, WhatsApp, social links and an external chat link. The portal serves uploaded files according to their parent entry's publication and editor permission. It supports bilingual captions and alternative text, placement order and file removal. Branding and catalogue picture replacements retain the existing picture when validation fails. The upload limits displayed in the editor account for the running PHP configuration.
+
+Research publication requires bilingual copy, a publication date and a PDF or link. A PTH entry needs a destination. A published Citizen Charter entry requires bilingual service rules, required documents, fees, timing and responsible contact. Management can publish an approved name, designation, organization, biography and portrait. Banner entries support individual and bulk image upload.
+
+VERIFICATION
+
+40 PHPUnit tests passed with 300 assertions. The tests cover authorization for guests, users without the permission and inactive editors, authorized preview and editing, scheduled visibility, archive visibility, alternative text, PDF download, safe rejection of invalid uploads, logo replacement, menu and settings validation, and publication conditions for the catalogue, Research and Citizen Charter. Pint, JavaScript syntax checks and the production asset build passed.
+
+Chrome checked 20 public pages in both languages at 320, 390, 760, 768, 960 and 1440 pixels. Checks included horizontal overflow, submenu fit, the mobile menu, language switching without navigation, dark theme, management placement, the local font and both logos. Chrome also checked five rendered CMS pages at 320, 390, 768 and 1440 pixels using synthetic records in memory. The content table scrolls within its container at narrow widths and the editor switches its fields when the content type changes. White text contrast is 5.26:1 on navigation green, 4.90:1 on panel green and 5.78:1 on the lightest masthead gray.
+
+PHASE 04 ACCEPTANCE STILL OPEN
+
+Office staff sign-in and publishing through actual office accounts must be verified after the dedicated admin login and MFA are added in Phase 05. The institute needs to provide its approved three or four PTH websites and names, management portraits and designations, charter wording, legal copy, and other official content. Admission application and tracking, student areas, payments, certificate verification and related shortcuts depend on their own phases. The readiness claim remains open until the applicable phase gates and launch checks pass.

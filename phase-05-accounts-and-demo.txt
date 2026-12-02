@@ -1,0 +1,35 @@
+SUCHANA SMTTI — PHASE 05 ACCOUNTS, OFFICE ACCESS AND LOCAL DEMO
+
+The new Laravel project runs at http://127.0.0.1:8002. The gallery is at /gallery and office sign-in is at /admin/login. Work is under suchana-fresh on its separate SQLite database.
+
+DEMO MEDIA
+
+The local portal uses 31 public images from https://suchana.bd/. The import covers two logos, one app icon, one banner, seven gallery photos, ten public staff portraits, two course images, four branch images and four sample certificates. An individually named certificate with a verification QR was excluded from the demo. Old source code and database records were not imported. Two fresh demo courses and four fresh demo branches connect the images to cards and the registration selector.
+
+The demo is labelled on public pages. The portal:import-demo command runs in the local environment only and keeps existing CMS entries during repeat runs. A second run reported 31 retained images, zero duplicates and zero failures. The editor can update or archive the imported entries through the CMS.
+
+ACCOUNT AND OFFICE WORKFLOWS
+
+Public users can register with an active branch, use email, username or mobile to sign in, manage their name and private profile photo, opt in to staying signed in, and request a password reset by email or username. Reset links expire and successful resets revoke existing authentication credentials. The local mail transport uses the in-memory array driver. The tests verified notification generation and reset completion without sending external email.
+
+The separate office account signs in with its password and an authenticator. First sign-in displays an authenticator setup key. Once verified, it shows eight one-use recovery codes. The system rejects reused authenticator codes and consumes recovery codes on use. Student and office sign-outs affect their respective sessions. Office account email and password changes and recovery-code regeneration require the current password and a fresh authenticator code.
+
+The office dashboard shows summaries allowed by the operator's role. Content editors can publish through the CMS. Branch managers can search and manage eligible accounts in their assigned branches. Central administrators can assign the supported roles, activate or deactivate accounts, send reset links, and remove eligible inactive student accounts subject to retained records. The audit history is permission-protected and stores actor, subject, action, time and request reference for recorded account events.
+
+The API issues expiring bearer tokens stored as digests. Office token issuance requires an enrolled authenticator and a fresh code. Account state, role and session version are checked. A token can be revoked directly and credential changes invalidate existing tokens. Branch report counts follow the account's allowed scope.
+
+FIRST OFFICE ACCOUNT
+
+Run the following from suchana-fresh with the administrator's own email address. The command prompts for a password and the first browser sign-in guides authenticator enrollment.
+
+    php artisan office:create your-office-email@example.com
+
+The running demo database currently contains zero users. The authenticated browser test used a temporary database and an expressly local fixture account.
+
+VERIFICATION
+
+56 PHPUnit tests passed with 500 assertions. Formatting, Blade compilation and the production asset build succeeded. Chrome verified the populated home, gallery, courses, branches, management and certificate showcase at 320, 390 and 1440 pixels. In a separate temporary local database Chrome also verified student registration, office sign-in, first authenticator enrollment, recovery codes, bilingual controls, office dashboard and settings layout, actual CMS publishing, public visibility of the published notice, and office sign-out preserving the student session.
+
+LATER ACCEPTANCE
+
+The launch environment still needs live SMTP delivery verification, actual office account enrollment and production HTTPS acceptance. Batch assignments, admission and payment protections, full reporting, the remaining API contracts and deployment belong to their respective phases.
