@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Keep hidden files, including .env and .git, out of HTTP responses.
+RewriteRule (^|/)\. - [F,L]
+
+# Hand off to Laravel's public/.htaccess on the next rewrite pass.
+RewriteRule ^public(?:/|$) - [L]
+RewriteRule ^(.*)$ public/$1 [L]
