@@ -124,11 +124,16 @@ class AccountSecurityTest extends TestCase
         Storage::fake('local');
         $account = User::factory()->create(['password' => 'A test passphrase']);
         $this->post(route('login.store'), ['login' => $account->email, 'password' => 'A test passphrase'])->assertRedirect();
+        $this->get(route('account.profile'))->assertOk()
+            ->assertSee('class="account-avatar-link"', false)->assertSee('name="photo"', false);
         $this->put(route('account.profile.update'), [
             'name' => 'Updated name', 'photo' => UploadedFile::fake()->image('portrait.png', 120, 120),
         ])->assertRedirectToRoute('account.profile');
         $account->refresh();
         Storage::disk('local')->assertExists($account->profile_photo_path);
+        $this->get(route('home'))->assertOk()->assertSeeInOrder([
+            'class="account-avatar-link"', route('account.profile'), route('account.photo'),
+        ], false);
         $this->get(route('account.photo'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         $this->get('/storage/'.$account->profile_photo_path)->assertNotFound();
 
@@ -137,6 +142,20 @@ class AccountSecurityTest extends TestCase
         $other = User::factory()->create(['password' => 'A test passphrase']);
         $this->post(route('login.store'), ['login' => $other->email, 'password' => 'A test passphrase'])->assertRedirect();
         $this->get(route('account.photo'))->assertNotFound();
+    }
+
+    public function test_profile_validation_returns_to_the_form_after_a_media_request(): void
+    {
+        $account = User::factory()->create(['password' => 'A test passphrase']);
+        $this->post(route('login.store'), ['login' => $account->email, 'password' => 'A test passphrase'])->assertRedirect();
+        $previous = ['_previous' => ['url' => route('portal.media', 6)]];
+
+        $this->withSession($previous)->put(route('account.profile.update'), ['name' => '', 'mobile' => 'invalid'])
+            ->assertRedirectToRoute('account.profile')->assertSessionHasErrors(['name', 'mobile']);
+        $this->withSession($previous)->put(route('account.profile.update'), [
+            'name' => $account->name, 'email' => 'new-address@example.test', 'current_password' => 'incorrect',
+        ])->assertRedirectToRoute('account.profile')->assertSessionHasErrors('current_password');
+        $this->assertNotSame('new-address@example.test', $account->refresh()->email);
     }
 
     public function test_password_reset_by_username_changes_the_password_and_revokes_tokens(): void

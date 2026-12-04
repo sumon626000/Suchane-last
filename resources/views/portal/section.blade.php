@@ -3,6 +3,13 @@
 @section('content')
     <div class="panel portal-stack">
         <h1 class="panel-heading" data-i18n="portal.{{ $section->value }}">{{ __('portal.'.$section->value) }}</h1>
+        @if ($section === App\Support\PortalSection::Services)
+            <div class="service-grid">
+                @foreach (['courses' => route('courses.index'), 'branches' => route('branches.index'), 'downloads' => route('portal.section', 'downloads'), 'citizens-charter' => route('portal.section', 'citizens-charter'), 'certificate-issuance' => route('portal.section', 'certificate-issuance'), 'certificate-information' => route('portal.section', 'certificate-information')] as $key => $url)
+                    <a class="service-card" href="{{ $url }}"><span data-i18n="portal.{{ $key }}">{{ __('portal.'.$key) }}</span><span aria-hidden="true">→</span></a>
+                @endforeach
+            </div>
+        @endif
         @if ($section === App\Support\PortalSection::Contact)
             <div class="contact-card">
                 <p data-i18n="landing.support_copy">{{ __('landing.support_copy') }}</p>
@@ -35,7 +42,12 @@
             </div>
         @endif
         @if ($entries->isNotEmpty())
-            <div class="{{ $section === App\Support\PortalSection::Notices ? 'portal-stack' : 'catalog-grid' }}">
+            <div @class([
+                'portal-stack' => $section === App\Support\PortalSection::Notices,
+                'catalog-grid' => $section !== App\Support\PortalSection::Notices,
+                'portal-showcase gallery-grid' => $section === App\Support\PortalSection::Gallery,
+                'portal-showcase certificate-grid' => $section === App\Support\PortalSection::Showcase,
+            ])>
                 @foreach ($entries as $entry)
                     @if ($section === App\Support\PortalSection::Management)
                         <x-management-card :person="$entry" />
@@ -56,6 +68,9 @@
                             <x-portal-asset :asset="$entry->assets->first()" zoom />
                         @endif
                         <h2><a href="{{ route('portal.entry', [$section, $entry->slug]) }}"><x-localized-copy :bn="$entry->title_bn" :en="$entry->title_en" /></a></h2>
+                        @if ($section === App\Support\PortalSection::Policies && filled($entry->body_bn))
+                            <p><x-localized-copy :bn="Illuminate\Support\Str::limit($entry->body_bn, 180)" :en="Illuminate\Support\Str::limit($entry->body_en ?? '', 180)" /></p>
+                        @endif
                         @if ($section === App\Support\PortalSection::Notices)
                             <time datetime="{{ $entry->published_at->toDateString() }}" class="metadata">
                                 <x-localized-copy :bn="App\Support\LocalizedValues::date($entry->published_at, App\Support\SiteLanguage::Bangla)" :en="App\Support\LocalizedValues::date($entry->published_at, App\Support\SiteLanguage::English)" />
@@ -68,7 +83,7 @@
                 @endforeach
             </div>
             {{ $entries->links('portal.pagination') }}
-        @elseif ($section !== App\Support\PortalSection::Contact && $showcased->isEmpty())
+        @elseif (! in_array($section, [App\Support\PortalSection::Contact, App\Support\PortalSection::Services], true) && $showcased->isEmpty())
             <p data-i18n="portal.empty">{{ __('portal.empty') }}</p>
         @endif
         @if ($management->isNotEmpty())

@@ -54,12 +54,11 @@ if (supportDialog && supportLink && typeof supportDialog.showModal === 'function
 
 if (pictureDialog && typeof pictureDialog.showModal === 'function') {
     const preview = pictureDialog.querySelector('img');
-    for (const link of document.querySelectorAll('[data-asset-zoom]')) {
-        link.addEventListener('click', (event) => {
-            if (!enhancedClick(event)) return;
-            event.preventDefault();
-            preview.alt = link.querySelector('img').alt;
-            preview.src = link.href;
+    for (const button of document.querySelectorAll('[data-asset-zoom]')) {
+        const photo = button.querySelector('img');
+        button.addEventListener('click', () => {
+            preview.alt = photo.alt;
+            preview.src = photo.currentSrc || photo.src;
             pictureDialog.showModal();
         });
     }

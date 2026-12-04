@@ -18,6 +18,7 @@ class PortalNavigationSeeder extends Seeder
             ['services', 'আমাদের সেবা', 'Our Services', '/services', null],
             ['notices', 'নোটিশ', 'Notices', '/notices', null],
             ['courses', 'কোর্স', 'Courses', '/courses', null],
+            ['branches', 'আমাদের শাখাসমূহ', 'Our Branches', '/branches', null],
             ['downloads', 'ডাউনলোড', 'Downloads', '/downloads', null],
             ['resources', 'তথ্য ও নীতিমালা', 'Information and Policies', null, null],
             ['policies', 'আইন/বিধি/নীতিমালা', 'Laws, Rules and Policies', '/policies', 'resources'],
@@ -28,7 +29,9 @@ class PortalNavigationSeeder extends Seeder
             ['issuance', 'সনদ প্রদান', 'Certificate Issuance', '/certificate-issuance', 'certificates'],
             ['verification', 'সনদ যাচাই ও ডাউনলোড', 'Certificate Verification and Downloads', '/certificate-information', 'certificates'],
             ['gallery', 'গ্যালারি', 'Gallery', '/gallery', null],
+            ['certificate-showcase', 'সনদ গ্যালারি', 'Certificate Gallery', '/certificate-showcase', null],
             ['contact', 'যোগাযোগ', 'Contact', '/contact', null],
+            ['rules', 'বিধিমালা', 'Rules and Policies', '/policies', null],
         ];
 
         DB::transaction(function () use ($items): void {

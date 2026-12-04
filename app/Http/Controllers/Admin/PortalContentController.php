@@ -115,6 +115,16 @@ class PortalContentController extends Controller
         if ($section === PortalSection::Notices) {
             $detailRules['details.notice_type'] = ['nullable', 'string', 'max:40'];
         }
+        if ($section === PortalSection::HomeFeature) {
+            $detailRules['details.links'] = ['nullable', 'array', 'list', 'max:4'];
+            $detailRules['details.links.*'] = ['array:label_bn,label_en,url'];
+            $detailRules['details.links.*.label_bn'] = ['nullable', 'required_with:details.links.*.label_en,details.links.*.url', 'string', 'max:180'];
+            $detailRules['details.links.*.label_en'] = ['nullable', 'required_with:details.links.*.label_bn,details.links.*.url', 'string', 'max:180'];
+            $detailRules['details.links.*.url'] = ['nullable', 'string', 'max:2048', Rule::anyOf([
+                ['url:http,https'],
+                ['regex:~\A/(?!/)[a-zA-Z0-9/_-]*(?:#[a-zA-Z0-9_-]+)?\z~'],
+            ])];
+        }
         $data = $request->validate([
             'kind' => ['required', $entry->exists ? Rule::in([$entry->kind->value]) : Rule::enum(PortalSection::class)],
             'slug' => [
@@ -149,6 +159,12 @@ class PortalContentController extends Controller
         unset($data['files'], $data['publication'], $data['publish_at']);
         $detailKeys = array_map(fn (string $key): string => substr($key, 8), array_keys($detailRules));
         $data['details'] = Arr::only($data['details'] ?? [], $detailKeys) ?: null;
+        if ($section === PortalSection::HomeFeature) {
+            $data['details'] = ['links' => array_values(array_filter(
+                $data['details']['links'] ?? [],
+                fn (array $link): bool => filled($link['label_bn'] ?? null),
+            ))];
+        }
         $stored = [];
         $replaced = [];
 
@@ -156,7 +172,7 @@ class PortalContentController extends Controller
             DB::transaction(function () use ($entry, $data, $files, $publishedAt, $section, &$stored, &$replaced): void {
                 $record = $entry->exists ? PortalEntry::lockForUpdate()->findOrFail($entry->id) : $entry;
                 $assetCount = $record->exists ? $record->assets()->count() : 0;
-                $limit = in_array($section, [PortalSection::Branding, PortalSection::CoursePhoto, PortalSection::BranchPhoto], true) ? 1 : 5;
+                $limit = in_array($section, [PortalSection::Branding, PortalSection::HomeFeature, PortalSection::HomepageLogo, PortalSection::CoursePhoto, PortalSection::BranchPhoto], true) ? 1 : 5;
 
                 if ($publishedAt && $section === PortalSection::Research && blank($data['destination_url'] ?? null)
                     && ! $record->assets()->where('media_type', 'application/pdf')->exists()

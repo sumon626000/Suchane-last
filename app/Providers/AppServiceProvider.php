@@ -99,11 +99,13 @@ class AppServiceProvider extends ServiceProvider
             $branding = PortalEntry::published()->where('kind', PortalSection::Branding->value)
                 ->whereIn('slug', ['suchana-logo', 'sfdb-logo', 'apple-touch-icon'])->with('assets')->get()->keyBy('slug');
             $settings = DB::table('portal_settings')->whereIn('key', [
+                'hero_title_bn', 'hero_title_en',
                 'support_email', 'default_theme', 'whatsapp_url', 'facebook_url', 'youtube_url', 'instagram_url', 'chat_url',
             ])->pluck('value', 'key')->map(fn ($value) => json_decode($value, true))->all();
 
             $mastheadImages = collect();
-            foreach ([PortalSection::Banner, PortalSection::Gallery] as $section) {
+            $mastheadSections = request()->routeIs('home') ? [PortalSection::Banner] : [PortalSection::Banner, PortalSection::Gallery];
+            foreach ($mastheadSections as $section) {
                 if ($mastheadImages->count() === 5) {
                     break;
                 }
@@ -113,10 +115,8 @@ class AppServiceProvider extends ServiceProvider
                 $mastheadImages = $mastheadImages->concat($images)->unique('storage_key')->take(5);
             }
 
-            $account = auth('web')->user();
-            $accountRoute = $account instanceof User && app(AccountAccess::class)->hasGlobalRole($account, 'student')
-                ? 'account.dashboard' : 'account.profile';
-            $view->with(compact('menu', 'branding', 'settings', 'mastheadImages', 'accountRoute'));
+            $portalAccount = auth('web')->user();
+            $view->with(compact('menu', 'branding', 'settings', 'mastheadImages', 'portalAccount'));
         });
 
         View::composer('portal-admin.layout', function (BladeView $view): void {

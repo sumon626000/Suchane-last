@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\PortalEntry;
 use App\Models\User;
 use App\Support\PortalSection;
+use Database\Seeders\HomeFeatureSeeder;
+use Database\Seeders\HomepageLogoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,72 @@ use Tests\TestCase;
 class PortalPublishingTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_homepage_logo_can_be_replaced_and_linked_by_an_office_editor(): void
+    {
+        Storage::fake('portal_media');
+        $this->seed(HomepageLogoSeeder::class);
+        $this->assertDatabaseCount('portal_entries', 4);
+        $entry = PortalEntry::query()->where('kind', PortalSection::HomepageLogo)->where('slug', 'suchana')->sole();
+        $oldImage = $entry->assets()->sole();
+        $this->get(route('home'))->assertOk()->assertSee('homepage-logos-heading')->assertSee(route('portal.media', $oldImage));
+
+        $this->asVerifiedOffice($this->editor())->put(route('portal-admin.contents.update', $entry), [
+            'kind' => PortalSection::HomepageLogo->value,
+            'slug' => $entry->slug,
+            'title_bn' => 'প্রতিষ্ঠানের লোগো',
+            'title_en' => 'Institute logo',
+            'position' => 1,
+            'publication' => 'publish',
+            'destination_url' => 'https://example.test/institute',
+            'files' => [UploadedFile::fake()->image('logo.png')],
+        ])->assertRedirectToRoute('portal-admin.contents.edit', $entry);
+
+        $newImage = $entry->assets()->sole();
+        Storage::disk('portal_media')->assertMissing($oldImage->storage_key);
+        $this->actingAsGuest('office')->get(route('home'))->assertOk()->assertSeeInOrder([
+            'homepage-logos-heading', 'href="https://example.test/institute"', route('portal.media', $newImage),
+        ], false);
+        $this->get(route('portal.media', $newImage))->assertOk();
+    }
+
+    public function test_home_feature_cards_can_be_edited_and_hidden_by_an_office_editor(): void
+    {
+        Storage::fake('portal_media');
+        $this->seed(HomeFeatureSeeder::class);
+        $this->seed(HomeFeatureSeeder::class);
+        $this->assertDatabaseCount('portal_entries', 6);
+        $this->get(route('home'))->assertOk()->assertSeeText('অভিযোগ প্রতিকার ব্যবস্থাপনা');
+
+        $feature = PortalEntry::query()->where('slug', 'about-us')->sole();
+        $editor = $this->editor();
+        $payload = [
+            'kind' => PortalSection::HomeFeature->value,
+            'slug' => $feature->slug,
+            'title_bn' => 'নতুন তথ্য',
+            'title_en' => 'Updated Information',
+            'position' => 0,
+            'publication' => 'publish',
+            'details' => ['links' => [['label_bn' => 'কোর্স দেখুন', 'label_en' => 'Browse Courses', 'url' => '/courses']]],
+        ];
+        $invalid = $payload;
+        $invalid['details']['links'][0]['url'] = '//example.org';
+        $this->asVerifiedOffice($editor)->putJson(route('portal-admin.contents.update', $feature), $invalid)
+            ->assertUnprocessable()->assertJsonValidationErrors('details.links.0.url');
+        $this->get(route('portal-admin.contents.edit', $feature))->assertOk()->assertSee('details[links][0][url]', false);
+        $this->put(route('portal-admin.contents.update', $feature), $payload + ['files' => [UploadedFile::fake()->image('icon.png')]])
+            ->assertRedirectToRoute('portal-admin.contents.edit', $feature);
+
+        $iconUrl = route('portal.media', $feature->assets()->sole());
+        $this->actingAsGuest('office')->get(route('home'))->assertOk()
+            ->assertSeeText('নতুন তথ্য')->assertSee('href="/courses"', false)->assertSee($iconUrl);
+        $this->get($iconUrl)->assertOk();
+
+        $payload['publication'] = 'draft';
+        $this->asVerifiedOffice($editor)->put(route('portal-admin.contents.update', $feature), $payload)->assertRedirect();
+        $this->actingAsGuest('office')->get(route('home'))->assertOk()->assertDontSeeText('নতুন তথ্য');
+        $this->get($iconUrl)->assertNotFound();
+    }
 
     public function test_publication_requires_an_active_user_with_portal_permission(): void
     {
@@ -81,7 +149,9 @@ class PortalPublishingTest extends TestCase
 
         $this->actingAsGuest()->get($url)->assertOk()->assertHeader('Content-Type', 'image/png')
             ->assertHeader('X-Content-Type-Options', 'nosniff');
-        $this->get(route('portal.section', 'gallery'))->assertOk()->assertSee('data-alt-en="Sample training photo"', false);
+        $this->get(route('portal.section', 'gallery'))->assertOk()->assertSee('data-alt-en="Sample training photo"', false)
+            ->assertSee('<button class="asset-zoom" type="button" data-asset-zoom aria-haspopup="dialog">', false)
+            ->assertDontSee('class="asset-zoom" href=', false);
     }
 
     public function test_editor_gets_validation_for_missing_translation_and_an_unsupported_file(): void

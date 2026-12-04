@@ -20,6 +20,8 @@ class PortalSettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'hero_title_bn' => ['sometimes', 'nullable', 'string', 'max:200'],
+            'hero_title_en' => ['sometimes', 'nullable', 'string', 'max:200'],
             'support_email' => ['required', 'email', 'max:254'],
             'default_theme' => ['required', 'in:light,dark'],
             'whatsapp_url' => ['nullable', 'url:http,https', 'max:2048'],

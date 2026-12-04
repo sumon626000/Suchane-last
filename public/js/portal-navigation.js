@@ -3,12 +3,17 @@ const menuToggle = document.querySelector('[data-menu-toggle]');
 const themeToggle = document.querySelector('[data-theme-toggle]');
 
 if (navigation && menuToggle) {
-    menuToggle.hidden = false;
-    navigation.dataset.menuOpen = 'false';
-    menuToggle.addEventListener('click', () => {
-        const open = navigation.dataset.menuOpen !== 'true';
+    const mobileMenu = matchMedia('(max-width: 760px)');
+    function setMenuOpen(open) {
         navigation.dataset.menuOpen = String(open);
         menuToggle.setAttribute('aria-expanded', String(open));
+    }
+
+    menuToggle.hidden = false;
+    setMenuOpen(!mobileMenu.matches);
+    mobileMenu.addEventListener('change', () => setMenuOpen(!mobileMenu.matches));
+    menuToggle.addEventListener('click', () => {
+        setMenuOpen(navigation.dataset.menuOpen !== 'true');
     });
 }
 

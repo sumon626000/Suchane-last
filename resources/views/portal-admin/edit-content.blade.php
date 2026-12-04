@@ -77,6 +77,23 @@
                     </fieldset>
                 @endif
             @endforeach
+            @if (! $entry->exists || $entry->kind === App\Support\PortalSection::HomeFeature)
+                <div class="portal-stack full-width" data-for-kind="home-features">
+                    @for ($index = 0; $index < 4; $index++)
+                        <fieldset class="form-grid">
+                            <legend><span data-i18n="portal.feature_link">{{ __('portal.feature_link') }}</span> {{ $index + 1 }}</legend>
+                            @foreach (['label_bn' => 'title_bn', 'label_en' => 'title_en', 'url' => 'destination'] as $field => $label)
+                                @php($key = 'details.links.'.$index.'.'.$field)
+                                <label>
+                                    <span data-i18n="portal.{{ $label }}">{{ __('portal.'.$label) }}</span>
+                                    <input name="details[links][{{ $index }}][{{ $field }}]" value="{{ old($key, $entry->details['links'][$index][$field] ?? '') }}" maxlength="{{ $field === 'url' ? 2048 : 180 }}">
+                                    @error($key) <small class="field-error">{{ $message }}</small> @enderror
+                                </label>
+                            @endforeach
+                        </fieldset>
+                    @endfor
+                </div>
+            @endif
             @if (! $entry->exists || $entry->kind === App\Support\PortalSection::Research)
                 <label data-for-kind="research">
                     <span data-i18n="portal.research_date">{{ __('portal.research_date') }}</span>
@@ -95,6 +112,8 @@
                 <x-localized-copy class="upload-help" :bn="__('portal.upload_help', ['size' => $maxUploadKb / 1024], 'bn')" :en="__('portal.upload_help', ['size' => $maxUploadKb / 1024], 'en')" />
                 <small data-for-kind="branding" data-i18n="portal.branding_help">{{ __('portal.branding_help') }}</small>
                 <small data-for-kind="course-photo branch-photo" data-i18n="portal.catalogue_photo_help">{{ __('portal.catalogue_photo_help') }}</small>
+                <small data-for-kind="home-features" data-i18n="portal.feature_icon_help">{{ __('portal.feature_icon_help') }}</small>
+                <small data-for-kind="homepage-logos" data-i18n="portal.homepage_logo_help">{{ __('portal.homepage_logo_help') }}</small>
             </label>
             <label>
                 <span data-i18n="portal.status">{{ __('portal.status') }}</span>

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'student_registration' => 'শিক্ষার্থী নিবন্ধন',
+    'stp_registration' => 'এসটিপি নিবন্ধন',
+    'registration_coming_soon' => 'শীঘ্রই আসছে',
+    'home-features' => 'হোমপেজের ফিচার কার্ড',
+    'homepage-logos' => 'আমাদের লোগোসমূহ',
+    'homepage_logo_help' => 'একটি লোগোর ছবি আপলোড করুন। লিংক ও প্রদর্শনের ক্রম এডিট করা যাবে।',
+    'hero_title_bn' => 'হোমপেজের প্রধান শিরোনাম (বাংলা)',
+    'hero_title_en' => 'হোমপেজের প্রধান শিরোনাম (ইংরেজি)',
+    'feature_link' => 'কার্ডের লিংক',
+    'feature_icon_help' => 'কার্ডের আইকন যোগ বা বদলাতে একটি ছবি আপলোড করুন।',
     'notice_type' => 'নোটিশের ধরন',
     'title' => 'শিরোনাম',
     'actions' => 'করণীয়',

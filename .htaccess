@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# Serve the Android App Links association from the public directory.
+RewriteRule ^\.well-known/assetlinks\.json$ public/.well-known/assetlinks.json [L]
+RewriteRule ^public/\.well-known/assetlinks\.json$ - [L]
+
 # Keep hidden files, including .env and .git, out of HTTP responses.
 RewriteRule (^|/)\. - [F,L]
 

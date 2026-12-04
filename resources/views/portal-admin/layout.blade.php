@@ -70,7 +70,7 @@
             @endcan
             <form method="post" action="{{ route('office.logout') }}">
                 @csrf
-                <button class="portal-action" type="submit" data-i18n="accounts.logout">{{ __('accounts.logout') }}</button>
+                <button class="portal-action portal-logout" type="submit" data-i18n="accounts.logout">{{ __('accounts.logout') }}</button>
             </form>
         </nav>
         <main id="content" class="portal-stack" tabindex="-1">

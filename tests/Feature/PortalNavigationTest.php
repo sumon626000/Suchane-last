@@ -18,7 +18,11 @@ class PortalNavigationTest extends TestCase
     public function test_public_sections_and_new_catalogue_render_in_both_languages(): void
     {
         $this->seed();
-        $this->get(route('home'))->assertOk()->assertSee('/partners')->assertSee('/certificate-information');
+        $this->get(route('home'))->assertOk()->assertSee('/partners')->assertSee('/certificate-information')
+            ->assertSee('href="/branches"', false)->assertSeeText('আমাদের শাখাসমূহ')
+            ->assertSee('href="/services"', false)->assertSee('href="/gallery"', false)
+            ->assertSee('href="/certificate-showcase"', false)->assertDontSee('class="service-card"', false);
+        $this->get(route('portal.section', 'services'))->assertOk()->assertSee('class="service-card"', false);
         foreach (['bn', 'en'] as $locale) {
             $this->withSession(['preferred_language' => $locale]);
             foreach (PortalSection::publicPaths() as $path) {
@@ -62,7 +66,13 @@ class PortalNavigationTest extends TestCase
         $this->put(route('portal-admin.settings.update'), [
             'support_email' => 'sample@example.com', 'default_theme' => 'dark',
             'whatsapp_url' => 'https://example.com/whatsapp', 'facebook_url' => 'https://example.com/facebook',
+            'hero_title_bn' => 'নমুনা প্রশিক্ষণ কেন্দ্র', 'hero_title_en' => 'Sample Training Centre',
         ])->assertRedirectToRoute('portal-admin.settings.edit');
+
+        $this->actingAsGuest()->get(route('home'))->assertOk()->assertSeeInOrder([
+            '<span lang="bn">নমুনা প্রশিক্ষণ কেন্দ্র</span>',
+            '<span lang="en">Sample Training Centre</span>',
+        ], false);
 
         $this->actingAsGuest()->get(route('portal.section', 'contact'))->assertOk()
             ->assertSee('mailto:sample@example.com')->assertSee('data-theme="dark"', false)
@@ -91,6 +101,9 @@ class PortalNavigationTest extends TestCase
         $this->get(route('courses.show', 'sample-inactive'))->assertNotFound();
         $this->get(route('branches.index'))->assertOk()
             ->assertSeeText('Sample active branch')->assertDontSeeText('Sample unpublished branch')->assertSee(route('portal.media', $branchAsset));
+        $this->get(route('home'))->assertOk()
+            ->assertSee('class="panel-heading homepage-branches-link" href="'.route('branches.index').'"', false)
+            ->assertDontSeeText('Sample active branch');
     }
 
     public function test_open_batches_and_course_offerings_follow_publication_dates_and_branch_activity(): void
@@ -115,7 +128,7 @@ class PortalNavigationTest extends TestCase
         ]);
 
         $this->withSession(['preferred_language' => 'en'])->get(route('home'))->assertOk()
-            ->assertSeeText('Sample course')->assertSeeText('Sample branch')->assertSeeText('Sample active batch');
+            ->assertSeeText('Sample course')->assertDontSeeText('Sample branch')->assertSeeText('Sample active batch');
         $this->get(route('courses.show', 'sample-course'))->assertOk()->assertSeeText('BDT 1,250.00');
 
         DB::table('branches')->where('id', $branchId)->update(['is_active' => false]);

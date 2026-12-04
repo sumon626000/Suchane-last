@@ -40,7 +40,7 @@ class CampusCatalogueTest extends TestCase
         $this->get(route('catalogue.directory.edit', ['branches', $branchId]))->assertOk()->assertSee(route('portal.media', $asset))
             ->assertSee('data-campus-map-preview')->assertSee('data-campus-photo-preview');
         $this->get(route('branches.index'))->assertOk()->assertSee(route('portal.media', $asset))->assertSee('https://example.test/office');
-        $this->get(route('home'))->assertOk()->assertSee(route('portal.media', $asset))->assertSee('https://example.test/office');
+        $this->get(route('home'))->assertOk()->assertDontSee(route('portal.media', $asset))->assertDontSee('https://example.test/office');
 
         $this->deleteJson(route('catalogue.directory.remove', ['districts', $district]))->assertUnprocessable()->assertJsonValidationErrors('code');
         $this->deleteJson(route('catalogue.directory.remove', ['upazilas', $upazila]))->assertUnprocessable()->assertJsonValidationErrors('code');

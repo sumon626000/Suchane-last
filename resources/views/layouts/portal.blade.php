@@ -38,8 +38,17 @@
         <div class="utility-bar">
             <a href="{{ route('home') }}" class="wordmark">SMTTI</a>
             <div class="utility-actions">
-                @if (auth('web')->check())
-                    <a href="{{ route($accountRoute) }}" data-i18n="accounts.profile">{{ __('accounts.profile') }}</a>
+                @if ($portalAccount)
+                    <a class="account-avatar-link" href="{{ route('account.profile') }}" aria-label="{{ __('accounts.profile') }}" data-i18n-aria-label="accounts.profile">
+                        @if ($portalAccount->profile_photo_path)
+                            <img class="profile-photo" src="{{ route('account.photo') }}" alt="" width="32" height="32">
+                        @else
+                            <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                                <circle cx="12" cy="8" r="3.5" />
+                                <path d="M5 20v-1a7 7 0 0 1 14 0v1" />
+                            </svg>
+                        @endif
+                    </a>
                 @else
                     <a href="{{ route('login') }}" data-i18n="accounts.login">{{ __('accounts.login') }}</a>
                 @endif
@@ -66,7 +75,10 @@
                 @endforeach
             </a>
             @if (request()->routeIs('home'))
-                <h1 data-i18n="landing.institute">{{ __('landing.institute') }}</h1>
+                <h1 class="masthead-bilingual-title">
+                    <span lang="bn">{{ $settings['hero_title_bn'] ?? __('landing.institute', [], 'bn') }}</span>
+                    <span lang="en">{{ $settings['hero_title_en'] ?? __('landing.institute', [], 'en') }}</span>
+                </h1>
             @else
                 <p class="masthead-name" data-i18n="landing.institute">{{ __('landing.institute') }}</p>
             @endif
@@ -76,30 +88,37 @@
             </div>
         </div>
 
-        <button type="button" class="mobile-menu-toggle" data-menu-toggle hidden aria-expanded="false" aria-controls="portal-navigation" data-i18n="portal.menu">{{ __('portal.menu') }}</button>
-        <nav class="main-nav portal-nav" id="portal-navigation" aria-label="{{ __('landing.navigation') }}" data-i18n-aria-label="landing.navigation">
-            @foreach ($menu as $item)
-                @if ($item->children->isNotEmpty())
-                    <details class="nav-group" name="portal-menu">
-                        <summary><x-localized-copy :bn="$item->label_bn" :en="$item->label_en" /></summary>
-                        <div class="nav-children">
-                            @if ($item->destination)
-                                <a href="{{ $item->destination }}"><x-localized-copy :bn="$item->label_bn" :en="$item->label_en" /></a>
-                            @endif
-                            @foreach ($item->children as $child)
-                                @if ($child->destination)
-                                    <a href="{{ $child->destination }}"><x-localized-copy :bn="$child->label_bn" :en="$child->label_en" /></a>
+        <div class="portal-menu-bar">
+            <button type="button" class="portal-menu-toggle" data-menu-toggle hidden aria-expanded="true" aria-controls="portal-navigation"><span data-i18n="portal.menu">{{ __('portal.menu') }}</span></button>
+            <nav class="main-nav portal-nav" id="portal-navigation" aria-label="{{ __('landing.navigation') }}" data-i18n-aria-label="landing.navigation">
+                @foreach ($menu as $item)
+                    @if ($item->children->isNotEmpty())
+                        <details class="nav-group" name="portal-menu">
+                            <summary><x-localized-copy :bn="$item->label_bn" :en="$item->label_en" /></summary>
+                            <div class="nav-children">
+                                @if ($item->destination)
+                                    <a href="{{ $item->destination }}"><x-localized-copy :bn="$item->label_bn" :en="$item->label_en" /></a>
                                 @endif
-                            @endforeach
-                        </div>
-                    </details>
-                @elseif ($item->destination)
-                    <a href="{{ $item->destination }}" @if (request()->getPathInfo() === $item->destination) aria-current="page" @endif>
-                        <x-localized-copy :bn="$item->label_bn" :en="$item->label_en" />
-                    </a>
-                @endif
-            @endforeach
-        </nav>
+                                @foreach ($item->children as $child)
+                                    @if ($child->destination)
+                                        <a href="{{ $child->destination }}"><x-localized-copy :bn="$child->label_bn" :en="$child->label_en" /></a>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </details>
+                    @elseif ($item->destination)
+                        <a href="{{ $item->destination }}" @if (request()->getPathInfo() === $item->destination) aria-current="page" @endif>
+                            @if ($item->code === 'home' && $item->destination === '/')
+                                <span class="portal-menu-home" aria-hidden="true">⌂</span>
+                                <x-localized-copy class="visually-hidden" :bn="$item->label_bn" :en="$item->label_en" />
+                            @else
+                                <x-localized-copy :bn="$item->label_bn" :en="$item->label_en" />
+                            @endif
+                        </a>
+                    @endif
+                @endforeach
+            </nav>
+        </div>
     </header>
 
     <main class="portal-shell portal-main" id="content" tabindex="-1" @if (request()->routeIs('home', 'portal.section', 'courses.index', 'branches.index')) data-scroll-panels @endif>

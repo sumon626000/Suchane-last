@@ -6,6 +6,14 @@
         <form class="form-grid" method="post" action="{{ route('portal-admin.settings.update') }}">
             @csrf
             @method('PUT')
+            @foreach (['bn', 'en'] as $locale)
+                @php($key = 'hero_title_'.$locale)
+                <label>
+                    <span data-i18n="portal.{{ $key }}">{{ __('portal.'.$key) }}</span>
+                    <input name="{{ $key }}" lang="{{ $locale }}" value="{{ old($key, $settings[$key] ?? __('landing.institute', [], $locale)) }}" maxlength="200">
+                    @error($key) <small class="field-error">{{ $message }}</small> @enderror
+                </label>
+            @endforeach
             <label>
                 <span data-i18n="portal.support_email">{{ __('portal.support_email') }}</span>
                 <input name="support_email" type="email" value="{{ old('support_email', $settings['support_email'] ?? 'help@suchana.bd') }}" maxlength="254" required>

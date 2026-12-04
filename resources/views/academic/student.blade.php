@@ -23,7 +23,7 @@
                 <a class="service-card" href="{{ route('account.profile') }}" data-i18n="academic.edit_profile">{{ __('academic.edit_profile') }}</a>
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
-                    <button class="service-card" type="submit" data-i18n="accounts.logout">{{ __('accounts.logout') }}</button>
+                    <button class="service-card portal-logout" type="submit" data-i18n="accounts.logout">{{ __('accounts.logout') }}</button>
                 </form>
             </nav>
         </section>

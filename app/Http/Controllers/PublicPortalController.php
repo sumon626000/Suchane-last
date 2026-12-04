@@ -19,14 +19,11 @@ class PublicPortalController extends Controller
     {
         $notices = $this->published(PortalSection::Notices)->reorder('published_at', 'desc')->orderByDesc('id')->limit(4)->get();
         $management = $this->published(PortalSection::Management)->limit(10)->get();
-        $banners = $this->published(PortalSection::Banner)->limit(5)->get()->flatMap->assets->take(5);
-        $gallery = $this->published(PortalSection::Gallery)->limit(8)->get();
-        $showcase = $this->published(PortalSection::Showcase)->limit(4)->get();
+        $homeFeatures = $this->published(PortalSection::HomeFeature)->limit(6)->get();
+        $homepageLogos = $this->published(PortalSection::HomepageLogo)->get();
         $introduction = $this->published(PortalSection::About)->whereNotNull('body_bn')->first();
         $courses = DB::table('courses')->where('is_active', true)->orderBy('position')->orderBy('id')
             ->limit(4)->get(['code', 'title_bn', 'title_en']);
-        $branches = DB::table('branches')->where('is_active', true)->orderBy('position')->orderBy('id')
-            ->limit(4)->get();
         $openOfferings = $this->catalogue->openOfferings()->get(['admission_offerings.capacity', 'admission_offerings.stipend_rules']);
         $overview = [
             'courses' => DB::table('courses')->where('is_active', true)->count(),
@@ -39,7 +36,6 @@ class PublicPortalController extends Controller
             }, 0),
         ];
         $coursePhotos = $this->published(PortalSection::CoursePhoto)->whereIn('slug', $courses->pluck('code'))->get()->keyBy('slug');
-        $branchPhotos = $this->published(PortalSection::BranchPhoto)->whereIn('slug', $branches->pluck('code'))->get()->keyBy('slug');
         $batches = $this->catalogue->openOfferings()->join('batches', 'batches.admission_offering_id', '=', 'admission_offerings.id')
             ->where('batches.is_active', true)
             ->orderBy('batches.id')->limit(4)->get([
@@ -47,8 +43,8 @@ class PublicPortalController extends Controller
             ]);
 
         return view('landing', compact(
-            'notices', 'management', 'banners', 'gallery', 'showcase', 'batches', 'introduction',
-            'courses', 'branches', 'coursePhotos', 'branchPhotos', 'overview',
+            'notices', 'management', 'homeFeatures', 'homepageLogos', 'batches', 'introduction',
+            'courses', 'coursePhotos', 'overview',
         ));
     }
 
