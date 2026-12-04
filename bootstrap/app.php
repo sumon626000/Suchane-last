@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Replit terminates TLS at its own proxy, both in the preview and in deployments.
+        if ((env('APP_ENV') === 'local' && env('REPLIT_PREVIEW') === true) || env('REPLIT_HOSTED') === true) {
+            $middleware->trustProxies(at: '*');
+        }
         $middleware->append(SecurityHeaders::class);
         $middleware->encryptCookies(except: [SiteLanguage::CookieName]);
         $middleware->web(append: ApplyLanguagePreference::class);

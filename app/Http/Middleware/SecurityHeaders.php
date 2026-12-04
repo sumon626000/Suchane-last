@@ -14,7 +14,8 @@ class SecurityHeaders
     {
         $reference = $request->attributes->get('request_reference') ?? (string) Str::ulid();
         $request->attributes->set('request_reference', $reference);
-        if (app()->isProduction() && ! $request->isSecure() && ! $request->is('up')) {
+        // On Replit only the platform's HTTPS proxy reaches the app; its internal health probes arrive over plain HTTP.
+        if (app()->isProduction() && ! $request->isSecure() && ! $request->is('up') && env('REPLIT_HOSTED') !== true) {
             abort(400);
         }
 
@@ -27,9 +28,15 @@ class SecurityHeaders
         }
         $response->headers->set('X-Request-Id', $reference);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'DENY');
+        $replitPreview = app()->environment('local') && env('REPLIT_PREVIEW') === true;
+        if (! $replitPreview) {
+            $response->headers->set('X-Frame-Options', 'DENY');
+        }
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+        $frameAncestors = $replitPreview
+            ? "frame-ancestors 'self' https://replit.com https://*.replit.com https://*.replit.dev"
+            : "frame-ancestors 'none'";
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; ".$frameAncestors);
 
         if ($request->routeIs('login', 'login.store', 'register', 'register.store', 'password.*', 'office.*', 'account.*', 'api.*', 'attendance.*', 'certificate.*', 'support.store')) {
             $response->headers->set('Cache-Control', 'private, no-store');
