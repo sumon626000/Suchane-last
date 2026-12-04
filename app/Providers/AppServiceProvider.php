@@ -8,11 +8,13 @@ use App\Models\User;
 use App\Support\AccountAccess;
 use App\Support\AdmissionCatalogue;
 use App\Support\AdmissionWorkflow;
+use App\Support\DatabaseFilesystemAdapter;
 use App\Support\OperationSignals;
 use App\Support\PortalSection;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\ScheduledTaskFailed;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Queue\Events\JobFailed;
@@ -20,9 +22,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as BladeView;
+use League\Flysystem\Filesystem;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +43,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Storage::extend('database', function ($app, array $config): FilesystemAdapter {
+            $adapter = new DatabaseFilesystemAdapter($app['db']->connection($config['connection'] ?? null), $config['name'] ?? 'default');
+
+            return new FilesystemAdapter(new Filesystem($adapter, $config), $adapter, $config);
+        });
+
         if ($this->app->isProduction()) {
             config(['app.debug' => false]);
         }

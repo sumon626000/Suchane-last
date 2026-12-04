@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
-#[Signature('office:create {email} {--name=Office administrator} {--username=} {--local-demo : Generate a password for a local demo account}')]
+#[Signature('office:create {email} {--name=Office administrator} {--username=} {--local-demo : Generate a password for a local demo account}
+    {--password-from-env : Read the password from OFFICE_ADMIN_PASSWORD and skip an existing account}')]
 #[Description('Create a fresh office administrator through the server console')]
 class CreateOfficeUser extends Command
 {
@@ -24,7 +25,16 @@ class CreateOfficeUser extends Command
             return self::FAILURE;
         }
         $demo = (bool) $this->option('local-demo');
-        $password = $demo ? Str::password(24, symbols: false) : $this->secret('New administrator password');
+        if ($this->option('password-from-env')) {
+            if (User::query()->where('email', strtolower(trim($this->argument('email'))))->exists()) {
+                $this->info('Office account already exists; nothing changed.');
+
+                return self::SUCCESS;
+            }
+            $password = (string) env('OFFICE_ADMIN_PASSWORD');
+        } else {
+            $password = $demo ? Str::password(24, symbols: false) : $this->secret('New administrator password');
+        }
         $validator = Validator::make([
             'email' => strtolower(trim($this->argument('email'))),
             'name' => $this->option('name'),
