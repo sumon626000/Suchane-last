@@ -1,0 +1,69 @@
+name: Deploy to Hostinger
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suchana-hostinger
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Build and stage site files
+        shell: bash
+        run: |
+          npm ci
+          npm run build
+          mkdir "$RUNNER_TEMP/hostinger-release"
+          git archive HEAD .htaccess artisan app bootstrap config database lang public resources routes \
+            storage/app/portal-media/demo | tar -x -C "$RUNNER_TEMP/hostinger-release"
+          cp -R public/build "$RUNNER_TEMP/hostinger-release/public/build"
+
+      - name: Install the FTPS client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Upload to Hostinger
+        shell: bash
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [[ ! "$FTP_SERVER" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! "$FTP_USERNAME" =~ ^[a-zA-Z0-9_.@-]+$ || -z "$LFTP_PASSWORD" ]]; then
+            echo 'Check FTP_SERVER, FTP_USERNAME and FTP_PASSWORD in repository secrets.' >&2
+            exit 1
+          fi
+
+          cd "$RUNNER_TEMP/hostinger-release"
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" <<'LFTP'
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 2
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          cls -1 artisan
+          cls -1 public/index.php
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
+          bye
+          LFTP
