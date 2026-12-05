@@ -506,7 +506,7 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
     stroke-linecap: round;
     stroke-linejoin: round;
 }
-.registration-shortcut > summary { display: flex; }
+.registration-shortcut > summary { display: flex; width: auto; }
 .registration-shortcut > summary::-webkit-details-marker { display: none; }
 .registration-shortcut > p { margin: .5rem 0 0; text-align: center; }
 .home-feature-grid {
