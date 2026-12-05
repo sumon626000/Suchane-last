@@ -26,6 +26,16 @@ class PwaTest extends TestCase
         $this->get('/manifest.webmanifest?lang[0]=en')->assertOk()->assertJsonPath('lang', 'bn');
     }
 
+    public function test_public_install_page_offers_setup_steps_without_an_unreleased_apk(): void
+    {
+        $this->get('/')->assertOk()->assertSee(route('pwa.install'));
+        $this->get('/install-app')->assertOk()
+            ->assertSee('data-pwa-install', false)
+            ->assertSeeText('Android · Chrome')->assertSeeText('iPhone / iPad · Safari')
+            ->assertDontSee(route('pwa.android'));
+        $this->get('/downloads/suchana-android.apk')->assertNotFound();
+    }
+
     public function test_offline_shell_contains_only_localized_recovery_and_has_no_session_cookie(): void
     {
         $this->get('/offline')->assertOk()->assertHeaderMissing('Set-Cookie')->assertHeader('X-Robots-Tag', 'noindex, nofollow')

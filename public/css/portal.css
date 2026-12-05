@@ -354,16 +354,61 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
     padding: .5rem .75rem;
 }
 
-.pwa-install:not([hidden]) {
-    justify-self: start;
-    font: inherit;
-    color: inherit;
-    background: transparent;
+.utility-bar .utility-install-app {
+    flex: none;
     border: 1px solid currentColor;
-    border-radius: .35rem;
-    padding: .35rem .65rem;
+    border-radius: .4rem;
+    padding: .25rem .55rem;
+}
+
+.app-install {
+    max-width: 48rem;
+    margin: 0 auto;
+    border: 1px solid var(--line, #d7e3d9);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.app-install-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(1rem, 4vw, 2rem);
+    color: #fff;
+    background: #215e38;
+}
+
+.app-install-header img { border-radius: .75rem; flex: none; }
+.app-install-header h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 2rem); }
+.app-install-header p { margin: .3rem 0 0; }
+.app-install-body { padding: clamp(1rem, 4vw, 2rem); }
+.app-install-guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; }
+.app-install-guides section { border: 1px solid var(--line, #d7e3d9); border-radius: .65rem; padding: .85rem; }
+.app-install-body h2 { margin: 0 0 .5rem; font-size: 1.05rem; }
+.app-install-body ol { margin: 0; padding-inline-start: 1.4em; }
+.app-install-body li + li { margin-block-start: .4em; }
+.app-install-apk { border-top: 1px solid var(--line, #d7e3d9); margin-top: 1rem; padding-top: 1rem; }
+.app-install-apk p, .app-install-status { margin: .5rem 0 0; }
+
+.app-install-button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-block-end: .75rem;
+    padding: .55rem 1rem;
+    border: 0;
+    border-radius: .5rem;
+    background: #215e38;
+    color: #fff;
+    text-decoration: none;
+    font: inherit;
+    font-weight: 700;
     cursor: pointer;
 }
+
+.app-install-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
 .quick-contact {
     position: fixed;
     inset-inline-end: max(.75rem, env(safe-area-inset-right));

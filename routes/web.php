@@ -40,6 +40,8 @@ Route::get('/', [PublicPortalController::class, 'home'])->name('home');
 Route::get('/apply', fn () => to_route('account.admission-selection'))->name('apply.legacy');
 Route::get('/downloads/{slug}.txt', [PublicPortalController::class, 'demoDownload'])
     ->where('slug', 'demo-[a-z0-9-]+')->name('portal.demo-download');
+Route::get('/install-app', [PwaController::class, 'install'])->name('pwa.install');
+Route::get('/downloads/suchana-android.apk', [PwaController::class, 'downloadAndroid'])->name('pwa.android');
 Route::withoutMiddleware('web')->group(function (): void {
     Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
     Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');

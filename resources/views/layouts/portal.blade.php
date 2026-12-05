@@ -54,6 +54,7 @@
                 @endif
                 <button type="button" hidden data-theme-toggle data-i18n="portal.theme_switch" aria-label="{{ __('portal.theme') }}" data-i18n-aria-label="portal.theme">{{ __('portal.theme_switch') }}</button>
                 <x-language-switch />
+                <a class="utility-install-app" href="{{ route('pwa.install') }}" data-i18n="pwa.app_link">{{ __('pwa.app_link') }}</a>
             </div>
         </div>
         <div class="masthead" @if ($mastheadImages->isNotEmpty()) data-masthead @endif>
@@ -134,7 +135,7 @@
             <a href="{{ route('verify') }}" data-i18n="certificates.verify">{{ __('certificates.verify') }}</a>
         </div>
         <div class="footer-links">
-            <button type="button" class="pwa-install" data-pwa-install data-i18n="pwa.install" hidden>{{ __('pwa.install') }}</button>
+            <a href="{{ route('pwa.install') }}" data-i18n="pwa.install">{{ __('pwa.install') }}</a>
             @foreach (['contact', 'faq', 'privacy', 'terms'] as $section)
                 <a href="{{ route('portal.section', $section) }}" data-i18n="portal.{{ $section }}">{{ __('portal.'.$section) }}</a>
             @endforeach

@@ -6,9 +6,30 @@ use App\Support\SiteLanguage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PwaController extends Controller
 {
+    private const ANDROID_RELEASE = 'app/private/android/release/suchana-android.apk';
+
+    public function install(): Response
+    {
+        return response()->view('pwa.install', [
+            'androidAvailable' => is_file(storage_path(self::ANDROID_RELEASE)),
+        ])->header('Cache-Control', 'private, no-cache');
+    }
+
+    public function downloadAndroid(): BinaryFileResponse
+    {
+        $path = storage_path(self::ANDROID_RELEASE);
+        abort_unless(is_file($path), 404);
+
+        return response()->download($path, 'suchana-android.apk', [
+            'Content-Type' => 'application/vnd.android.package-archive',
+            'Cache-Control' => 'private, no-cache',
+        ]);
+    }
+
     public function manifest(Request $request): JsonResponse
     {
         $locale = SiteLanguage::fromPreference($request->query('lang')) ?? SiteLanguage::Bangla;

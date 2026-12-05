@@ -59,22 +59,40 @@ if (offline) {
     }
 
     if (install) {
+        const installedMessage = document.querySelector('[data-pwa-installed]');
+        const browserGuide = document.querySelector('[data-pwa-browser-guide]');
+        const standalone = window.matchMedia('(display-mode: standalone)');
         let deferredInstall;
+        let installed = navigator.standalone === true || standalone.matches;
+        const updateInstall = () => {
+            install.hidden = installed || !deferredInstall;
+            installedMessage.hidden = !installed;
+            browserGuide.hidden = installed;
+        };
+
         window.addEventListener('beforeinstallprompt', (event) => {
             event.preventDefault();
             deferredInstall = event;
-            install.hidden = false;
+            updateInstall();
         });
         install.addEventListener('click', async () => {
             const prompt = deferredInstall;
             deferredInstall = undefined;
-            install.hidden = true;
-            if (prompt) await prompt.prompt();
+            updateInstall();
+            if (!prompt) return;
+
+            try {
+                await prompt.prompt();
+            } catch {
+                // The browser menu remains available via the manual instructions.
+            }
         });
         window.addEventListener('appinstalled', () => {
+            installed = true;
             deferredInstall = undefined;
-            install.hidden = true;
+            updateInstall();
         });
+        updateInstall();
     }
 
     if (window.isSecureContext && 'serviceWorker' in navigator) {
