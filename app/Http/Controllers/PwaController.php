@@ -45,7 +45,7 @@ class PwaController extends Controller
         $script = resource_path('js/service-worker.js');
         $files = [$script, resource_path('views/pwa/offline.blade.php'), lang_path('bn/pwa.php'), lang_path('en/pwa.php'),
             public_path('css/pwa.css'), public_path('js/pwa.js'), public_path('images/pwa/icon-192.png'),
-            public_path('fonts/hind-siliguri/HindSiliguri-Regular.ttf')];
+            public_path('fonts/noto-sans-bengali/NotoSansBengali.ttf')];
         $version = substr(hash('sha256', implode('', array_map(fn (string $file): string => hash_file('sha256', $file), $files))), 0, 20);
 
         return response('const release = '.json_encode($version, JSON_THROW_ON_ERROR).";\n".file_get_contents($script))

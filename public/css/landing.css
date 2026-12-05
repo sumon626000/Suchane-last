@@ -1,14 +1,7 @@
 @font-face {
-    font-family: "Hind Siliguri";
-    src: url("../fonts/hind-siliguri/HindSiliguri-Regular.ttf") format("truetype");
-    font-weight: 400;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: "Hind Siliguri";
-    src: url("../fonts/hind-siliguri/HindSiliguri-Bold.ttf") format("truetype");
-    font-weight: 700;
+    font-family: "Noto Sans Bengali";
+    src: url("../fonts/noto-sans-bengali/NotoSansBengali.ttf") format("truetype");
+    font-weight: 100 900;
     font-display: swap;
 }
 
@@ -23,7 +16,7 @@
     --green-dark: #005d29;
     --green-bright: #16ac50;
     --banner: #3d4640;
-    --portal-font: "Hind Siliguri", "Nirmala UI", system-ui, sans-serif;
+    --portal-font: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
     --body-leading: 1.6;
     --heading-leading: 1.3;
     --masthead-type: clamp(1.6rem, 3.6vw, 2.65rem);

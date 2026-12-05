@@ -1,6 +1,7 @@
 @font-face {
-    font-family: 'Hind Siliguri';
-    src: url('/fonts/hind-siliguri/HindSiliguri-Regular.ttf') format('truetype');
+    font-family: 'Noto Sans Bengali';
+    src: url('/fonts/noto-sans-bengali/NotoSansBengali.ttf') format('truetype');
+    font-weight: 100 900;
     font-display: swap;
 }
 
@@ -13,7 +14,7 @@
     box-sizing: border-box;
     background: #f4f8f4;
     color: #173523;
-    font: 1rem/1.6 'Hind Siliguri', system-ui, sans-serif;
+    font: 1rem/1.6 'Noto Sans Bengali', system-ui, sans-serif;
 }
 
 .offline-card {

@@ -92,7 +92,7 @@ class CertificatePdf
                 'logo' => base64_encode(file_get_contents(public_path('images/logo-suchana.jpg'))),
                 'partner' => base64_encode(file_get_contents(public_path('images/logo-sfdb.jpg'))),
                 'qr' => base64_encode($this->qr->png($this->certificates->link($certificate))),
-                'font' => base64_encode(file_get_contents(public_path('fonts/hind-siliguri/HindSiliguri-Regular.ttf'))),
+                'font' => base64_encode(file_get_contents(public_path('fonts/noto-sans-bengali/NotoSansBengali.ttf'))),
             ])->render());
             $fileUrl = 'file://'.(DIRECTORY_SEPARATOR === '\\' ? '/' : '').str_replace(['\\', ' '], ['/', '%20'], $html);
             $runner = new Process([$binary, '--headless', '--disable-gpu', '--disable-background-networking', '--disable-extensions',

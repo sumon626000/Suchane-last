@@ -6,7 +6,7 @@ const shellPaths = new Set([
     '/css/pwa.css',
     '/js/pwa.js',
     '/images/pwa/icon-192.png',
-    '/fonts/hind-siliguri/HindSiliguri-Regular.ttf',
+    '/fonts/noto-sans-bengali/NotoSansBengali.ttf',
 ]);
 
 self.addEventListener('install', (event) => {

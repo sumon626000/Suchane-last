@@ -5,9 +5,9 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
     <title>{{ $certificate->certificate_number }}</title>
     <style>
-        @font-face { font-family: Hind; src: url(data:font/ttf;base64,{{ $font }}) format('truetype'); }
+        @font-face { font-family: 'Noto Sans Bengali'; src: url(data:font/ttf;base64,{{ $font }}) format('truetype'); font-weight: 100 900; }
         @page { size: A4 landscape; margin: 12mm; }
-        body { font-family: Hind, Arial, sans-serif; margin: 0; color: #16271b; }
+        body { font-family: 'Noto Sans Bengali', Arial, sans-serif; margin: 0; color: #16271b; }
         article { box-sizing: border-box; border: 4px double #087d34; min-height: 174mm; text-align: center; padding: 9mm 16mm; }
         h1 { font-size: 31px; color: #087d34; margin: 6mm 0 3mm; }
         h2 { font-size: 24px; margin: 2mm 0; }

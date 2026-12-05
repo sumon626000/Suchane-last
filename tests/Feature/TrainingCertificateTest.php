@@ -110,7 +110,7 @@ class TrainingCertificateTest extends TestCase
         $response = $this->get(route('certificate.pdf', $certificate->certificate_number))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $pdf = $response->getContent();
         $this->assertStringStartsWith('%PDF-', $pdf);
-        $this->assertStringContainsString('HindSiliguri', $pdf);
+        $this->assertStringContainsString('NotoSansBengali', $pdf);
         Storage::disk('local')->assertExists('certificates/generated/'.$certificate->id.'-bn.enc');
         $this->assertSame($pdf, app(CertificatePdf::class)->content($certificate));
     }
