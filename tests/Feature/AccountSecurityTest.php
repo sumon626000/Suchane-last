@@ -79,7 +79,7 @@ class AccountSecurityTest extends TestCase
         $this->postJson(route('login.store'), $data)->assertTooManyRequests()->assertHeader('Retry-After');
     }
 
-    public function test_login_errors_return_to_the_form_after_a_banner_image_loads(): void
+    public function test_login_and_registration_errors_return_to_their_forms_after_a_banner_image_loads(): void
     {
         Storage::fake('portal_media');
         $banner = PortalEntry::factory()->published()->create(['kind' => PortalSection::Banner]);
@@ -91,7 +91,7 @@ class AccountSecurityTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee(route('portal.media', $asset, false));
         $this->withCookie(config('session.cookie'), session()->getId());
         $this->get($media, ['Sec-Fetch-Dest' => 'image'])->assertOk()->assertHeader('Content-Type', 'image/png');
-        $this->assertSame($media, session()->previousUrl());
+        $this->assertSame(route('login'), session()->previousUrl());
         $this->post(route('login.store'), ['login' => 'unknown-student', 'password' => 'Incorrect password'])
             ->assertRedirectToRoute('login')->assertSessionHasErrors('login');
         $this->get(route('login'))->assertOk()->assertSeeText(__('auth.failed'));
@@ -100,6 +100,12 @@ class AccountSecurityTest extends TestCase
         $this->post(route('login.store'), ['login' => 'unknown-student'])
             ->assertRedirectToRoute('login')->assertSessionHasErrors('password');
         $this->assertGuest('web');
+
+        $this->get(route('register'))->assertOk();
+        $this->get($media)->assertOk();
+        $this->assertSame(route('register'), session()->previousUrl());
+        $this->withSession(['_previous' => ['url' => $media]])->post(route('register.store'), ['name' => 'Sample student'])
+            ->assertRedirectToRoute('register')->assertSessionHasErrors(['email', 'password'])->assertSessionHasInput('name', 'Sample student');
     }
 
     public function test_remember_cookie_is_opt_in_and_is_disabled_when_credentials_are_revoked(): void
@@ -135,6 +141,7 @@ class AccountSecurityTest extends TestCase
             'class="account-avatar-link"', route('account.profile'), route('account.photo'),
         ], false);
         $this->get(route('account.photo'))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame(route('home'), session()->previousUrl());
         $this->get('/storage/'.$account->profile_photo_path)->assertNotFound();
 
         $this->post(route('logout'))->assertRedirect();

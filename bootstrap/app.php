@@ -2,12 +2,14 @@
 
 use App\Http\Middleware\ApplyLanguagePreference;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\StartPageSession;
 use App\Support\OperationSignals;
 use App\Support\SiteLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
         $middleware->append(SecurityHeaders::class);
         $middleware->encryptCookies(except: [SiteLanguage::CookieName]);
-        $middleware->web(append: ApplyLanguagePreference::class);
+        $middleware->web(append: ApplyLanguagePreference::class, replace: [StartSession::class => StartPageSession::class]);
         $middleware->api(prepend: ApplyLanguagePreference::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -36,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
         $exceptions->render(function (ValidationException $exception, Request $request): void {
+            if ($request->routeIs('register.store')) {
+                $exception->redirectTo(route('register'));
+            }
             if ($request->routeIs('account.profile.update', 'account.profile.update-legacy')) {
                 $exception->redirectTo(route('account.profile'));
             }
