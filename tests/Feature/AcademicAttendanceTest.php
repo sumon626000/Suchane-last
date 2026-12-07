@@ -84,7 +84,10 @@ class AcademicAttendanceTest extends TestCase
         $session = DB::table('attendance_sessions')->first();
         $first = Crypt::decryptString($session->encrypted_code);
         $this->assertSame(hash('sha256', $first), $session->check_in_digest);
+        $attendancePage = route('attendance.index', $batch);
+        $this->get($attendancePage)->assertOk();
         $png = $this->get(route('attendance.qr', $batch))->assertOk()->assertHeader('Content-Type', 'image/png')->getContent();
+        $this->assertSame($attendancePage, session()->previousUrl());
         $this->assertStringStartsWith("\x89PNG", $png);
         $this->account($fixture['outsider'])->postJson(route('attendance.check'), ['token' => $first])
             ->assertUnprocessable()->assertJsonValidationErrors('token');

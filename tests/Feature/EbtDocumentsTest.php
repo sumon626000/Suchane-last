@@ -36,8 +36,11 @@ class EbtDocumentsTest extends TestCase
         $this->assertStringStartsNotWith("\xFF\xD8", $encoded);
         $clean = Crypt::decryptString($encoded);
         $this->assertStringNotContainsString("Exif\0\0", $clean);
+        $applicationPage = route('account.ebt.edit', $draft);
+        $this->get($applicationPage)->assertOk();
         $this->get(route('account.ebt.documents.show', [$draft->id, $record->id]))->assertOk()
             ->assertHeader('Content-Type', 'image/jpeg')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertSame($applicationPage, session()->previousUrl());
     }
 
     public function test_incomplete_wrong_type_and_oversized_uploads_preserve_the_current_attachment(): void

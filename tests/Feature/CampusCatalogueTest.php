@@ -101,6 +101,7 @@ class CampusCatalogueTest extends TestCase
             ->assertOk()->assertDownload('students.csv')->streamedContent();
 
         $this->assertStringContainsString("'@Local Student", $csv);
+        $this->assertSame(route('catalogue.reports.index'), session()->previousUrl());
         $this->assertStringNotContainsString('Other Student', $csv);
         $this->assertDatabaseHas('audit_events', ['action' => 'catalogue.report_exported', 'actor_id' => $manager->id, 'subject_id' => $one]);
     }
