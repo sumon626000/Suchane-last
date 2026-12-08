@@ -62,6 +62,8 @@ jobs:
           set ftp:ssl-force yes
           set ftp:ssl-protect-data yes
           set ssl:verify-certificate yes
+          # Hostinger supplies an IP while its trusted certificate covers *.hstgr.io.
+          set ssl:check-hostname no
           cls -1 artisan
           cls -1 public/index.php
           mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
