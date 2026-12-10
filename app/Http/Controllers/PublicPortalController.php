@@ -106,10 +106,12 @@ class PublicPortalController extends Controller
         abort_if($course === null, 404);
         $photo = $this->published(PortalSection::CoursePhoto)->where('slug', $code)->first()?->assets->first();
 
-        $offerings = $this->catalogue->openOfferings()->where('admission_offerings.course_id', $course->id)
+        $offerings = $this->catalogue->publishedOfferings()->where('admission_offerings.course_id', $course->id)
+            ->whereExists(fn ($query) => $query->selectRaw('1')->from('admission_form_versions')
+                ->whereColumn('admission_session_id', 'admission_sessions.id')->where('published_at', '<=', now()))
             ->orderBy('admission_sessions.closes_at')
             ->select([
-                'admission_offerings.*', 'branches.name_bn', 'branches.name_en', 'admission_sessions.closes_at', 'admission_sessions.age_reference_date',
+                'admission_offerings.*', 'branches.name_bn', 'branches.name_en', 'admission_sessions.opens_at', 'admission_sessions.closes_at', 'admission_sessions.age_reference_date',
                 'admission_sessions.title_bn as session_bn', 'admission_sessions.title_en as session_en',
             ])
             ->selectSub(DB::table('admission_form_versions')->select('id')

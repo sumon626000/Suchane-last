@@ -3,6 +3,19 @@
 @section('content')
     <section class="panel portal-stack">
         <h1 class="panel-heading" data-i18n="workflow.applications">{{ __('workflow.applications') }}</h1>
+        <nav class="form-actions">
+            <a class="portal-action" href="{{ route('office.applications.index', ['status' => 'pending']) }}">{{ __('review.pending') }}</a>
+            <a class="portal-action" href="{{ route('office.applications.index', ['assigned' => 'mine']) }}">{{ __('review.mine') }}</a>
+            <a class="portal-action" href="{{ route('office.applications.index', ['assigned' => 'unassigned']) }}">{{ __('review.unassigned') }}</a>
+        </nav>
+        <details>
+            <summary data-i18n="review.workload">{{ __('review.workload') }}</summary>
+            <ul>
+                @foreach ($reviewers as $reviewer)
+                    <li>{{ $reviewer->name }} — {{ $workload->get($reviewer->id, 0) }}</li>
+                @endforeach
+            </ul>
+        </details>
         <form class="form-grid" method="get" action="{{ route('office.applications.index') }}">
             <label>
                 <span data-i18n="workflow.reference">{{ __('workflow.reference') }}</span>
@@ -54,6 +67,21 @@
                 <h2><a href="{{ route('office.applications.show', $application->id) }}">{{ $application->tracking_number }}</a></h2>
                 <p>{{ $application->student_name }} · <x-localized-copy :bn="$application->course_bn" :en="$application->course_en" /> · <x-localized-copy :bn="$application->branch_bn" :en="$application->branch_en" /></p>
                 <p data-i18n="workflow.{{ $status }}">{{ __('workflow.'.$status) }}</p>
+                <p><x-localized-copy :bn="__('review.submitted_days', ['days' => (int) Carbon\CarbonImmutable::parse($application->submitted_at)->diffInDays(now(), absolute: true)], 'bn')" :en="__('review.submitted_days', ['days' => (int) Carbon\CarbonImmutable::parse($application->submitted_at)->diffInDays(now(), absolute: true)], 'en')" /></p>
+                <form method="post" action="{{ route('office.applications.assign', $application->id) }}">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="previous_reviewer" value="{{ $application->assigned_reviewer_id }}">
+                    <label><span data-i18n="review.reviewer">{{ __('review.reviewer') }}</span>
+                        <select name="reviewer">
+                            <option value="" data-i18n="review.unassigned">{{ __('review.unassigned') }}</option>
+                            @foreach ($reviewers as $reviewer)
+                                <option value="{{ $reviewer->id }}" @selected($application->assigned_reviewer_id === $reviewer->id)>{{ $reviewer->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <button class="portal-action" type="submit" data-i18n="review.save_assignment">{{ __('review.save_assignment') }}</button>
+                </form>
             </article>
         @empty
             <p data-i18n="workflow.none">{{ __('workflow.none') }}</p>

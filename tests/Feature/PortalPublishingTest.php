@@ -273,6 +273,28 @@ class PortalPublishingTest extends TestCase
         ];
     }
 
+    public function test_editor_can_save_portal_color_and_theme_and_legacy_requests_preserve_the_color(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $url = route('portal-admin.settings.update');
+        $this->get(route('office.settings'))->assertOk()
+            ->assertSee(route('portal-admin.settings.edit'));
+        $this->get(route('portal-admin.settings.edit'))->assertOk()->assertSee('name="accent_color"', false);
+        foreach (['green', 'blue', 'purple', 'teal'] as $color) {
+            $this->put($url, ['support_email' => 'support@example.test', 'default_theme' => 'dark', 'accent_color' => $color])->assertRedirect();
+            $this->get(route('home'))->assertOk()->assertSee('data-theme="dark"', false)
+                ->assertSee('data-accent="'.$color.'"', false)->assertSee('css/portal-themes.css');
+            $this->get(route('portal-admin.settings.edit'))->assertOk()->assertSee('data-theme="dark"', false)
+                ->assertSee('data-accent="'.$color.'"', false)->assertSee('css/portal-themes.css');
+        }
+        $this->put($url, ['support_email' => 'support@example.test', 'default_theme' => 'light'])->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertSee('data-theme="light"', false)->assertSee('data-accent="teal"', false);
+        $this->putJson($url, ['support_email' => 'support@example.test', 'default_theme' => 'light', 'accent_color' => '#ffffff; color:red'])
+            ->assertUnprocessable()->assertJsonValidationErrors('accent_color');
+        $this->assertSame('teal', json_decode(DB::table('portal_settings')->where('key', 'accent_color')->value('value'), true));
+        $this->actingAsGuest('office')->put($url, ['accent_color' => 'blue'])->assertRedirect(route('office.login'));
+    }
+
     private function editor(bool $active = true): User
     {
         $this->seed();

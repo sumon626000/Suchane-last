@@ -5,8 +5,8 @@
     $suchanaLogo = $branding->get('suchana-logo')?->assets->first();
     $sfdbLogo = $branding->get('sfdb-logo')?->assets->first();
     $languageCatalog = [
-        'bn' => ['landing' => __('landing', [], 'bn'), 'language' => __('language', [], 'bn'), 'portal' => __('portal', [], 'bn'), 'accounts' => __('accounts', [], 'bn'), 'catalogue' => __('catalogue', [], 'bn'), 'ebt' => __('ebt', [], 'bn'), 'workflow' => __('workflow', [], 'bn'), 'payments' => __('payments', [], 'bn')],
-        'en' => ['landing' => __('landing', [], 'en'), 'language' => __('language', [], 'en'), 'portal' => __('portal', [], 'en'), 'accounts' => __('accounts', [], 'en'), 'catalogue' => __('catalogue', [], 'en'), 'ebt' => __('ebt', [], 'en'), 'workflow' => __('workflow', [], 'en'), 'payments' => __('payments', [], 'en')],
+        'bn' => ['landing' => __('landing', [], 'bn'), 'language' => __('language', [], 'bn'), 'portal' => __('portal', [], 'bn'), 'accounts' => __('accounts', [], 'bn'), 'catalogue' => __('catalogue', [], 'bn'), 'ebt' => __('ebt', [], 'bn'), 'workflow' => __('workflow', [], 'bn'), 'payments' => __('payments', [], 'bn'), 'review' => __('review', [], 'bn')],
+        'en' => ['landing' => __('landing', [], 'en'), 'language' => __('language', [], 'en'), 'portal' => __('portal', [], 'en'), 'accounts' => __('accounts', [], 'en'), 'catalogue' => __('catalogue', [], 'en'), 'ebt' => __('ebt', [], 'en'), 'workflow' => __('workflow', [], 'en'), 'payments' => __('payments', [], 'en'), 'review' => __('review', [], 'en')],
     ];
     foreach (['bn', 'en'] as $locale) {
         foreach (['academic', 'certificates', 'communications', 'operations', 'pwa'] as $group) {
@@ -15,7 +15,7 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" data-theme="{{ $settings['default_theme'] ?? 'light' }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ $settings['default_theme'] ?? 'light' }}" data-accent="{{ $settings['accent_color'] ?? 'green' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -30,6 +30,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/pwa/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
+    <x-portal-theme :settings="$settings" />
 </head>
 <body>
     <a class="skip-link" href="#content" data-i18n="landing.skip">{{ __('landing.skip') }}</a>

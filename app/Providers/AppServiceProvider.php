@@ -100,7 +100,7 @@ class AppServiceProvider extends ServiceProvider
                 ->whereIn('slug', ['suchana-logo', 'sfdb-logo', 'apple-touch-icon'])->with('assets')->get()->keyBy('slug');
             $settings = DB::table('portal_settings')->whereIn('key', [
                 'hero_title_bn', 'hero_title_en',
-                'support_email', 'default_theme', 'whatsapp_url', 'facebook_url', 'youtube_url', 'instagram_url', 'chat_url',
+                'support_email', 'default_theme', 'accent_color', 'whatsapp_url', 'facebook_url', 'youtube_url', 'instagram_url', 'chat_url',
             ])->pluck('value', 'key')->map(fn ($value) => json_decode($value, true))->all();
 
             $mastheadImages = collect();
@@ -120,6 +120,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('portal-admin.layout', function (BladeView $view): void {
+            $view->with('portalAppearance', DB::table('portal_settings')->whereIn('key', ['default_theme', 'accent_color'])
+                ->pluck('value', 'key')->map(fn ($value) => json_decode($value, true))->all());
             $actor = request()->user();
             $access = app(AccountAccess::class);
             $scope = $actor instanceof User ? app(AdmissionCatalogue::class)->branchScope($actor) : [];

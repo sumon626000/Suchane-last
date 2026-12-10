@@ -1,0 +1,12 @@
+:root[data-accent="green"] { --green: #087d34; --green-dark: #005d29; --green-bright: #0ba644; --panel-green: #00832f; }
+:root[data-accent="blue"] { --green: #1d4ed8; --green-dark: #1e40af; --green-bright: #2563eb; --panel-green: #1d4ed8; }
+:root[data-accent="purple"] { --green: #7e22ce; --green-dark: #6b21a8; --green-bright: #9333ea; --panel-green: #7e22ce; }
+:root[data-accent="teal"] { --green: #0f766e; --green-dark: #115e59; --green-bright: #0d9488; --panel-green: #0f766e; }
+:root[data-accent="green"]:not([data-theme="dark"]) { --link: #08672d; }
+:root[data-accent="blue"]:not([data-theme="dark"]) { --link: #1e40af; }
+:root[data-accent="purple"]:not([data-theme="dark"]) { --link: #6b21a8; }
+:root[data-accent="teal"]:not([data-theme="dark"]) { --link: #115e59; }
+:root[data-accent="green"][data-theme="dark"] { --link: #9be4ad; }
+:root[data-accent="blue"][data-theme="dark"] { --link: #93c5fd; }
+:root[data-accent="purple"][data-theme="dark"] { --link: #d8b4fe; }
+:root[data-accent="teal"][data-theme="dark"] { --link: #99f6e4; }

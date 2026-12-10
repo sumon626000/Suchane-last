@@ -1,4 +1,4 @@
-<section class="panel portal-stack">
+<section id="session-forms" class="panel portal-stack">
     <h2 class="panel-heading" data-i18n="catalogue.versions">{{ __('catalogue.versions') }}</h2>
     @foreach ($versions as $version)
         @php

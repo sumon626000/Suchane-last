@@ -29,6 +29,26 @@
         @endif
     </section>
     <section class="panel portal-stack">
+        <h2 class="panel-heading" data-i18n="catalogue.publication_checklist">{{ __('catalogue.publication_checklist') }}</h2>
+        <p data-i18n="catalogue.session_setup_hint">{{ __('catalogue.session_setup_hint') }}</p>
+        @if (in_array($state, ['draft', 'archived'], true))
+            <p data-i18n="catalogue.visibility_{{ $state }}">{{ __('catalogue.visibility_'.$state) }}</p>
+        @endif
+        @if ($publicationIssues !== [])
+            <ul>
+                @foreach ($publicationIssues as $issue)
+                    <li data-i18n="catalogue.{{ $issue }}">{{ __('catalogue.'.$issue) }}</li>
+                @endforeach
+            </ul>
+        @elseif (in_array($state, ['open', 'upcoming'], true))
+            <p data-i18n="catalogue.visibility_ready">{{ __('catalogue.visibility_ready') }}</p>
+        @endif
+        <a class="text-link" href="#session-offerings" data-i18n="catalogue.complete_offerings">{{ __('catalogue.complete_offerings') }}</a>
+        @if ($global)
+            <a class="text-link" href="#session-forms" data-i18n="catalogue.complete_forms">{{ __('catalogue.complete_forms') }}</a>
+        @endif
+    </section>
+    <section id="session-offerings" class="panel portal-stack">
         <h2 class="panel-heading" data-i18n="catalogue.offers">{{ __('catalogue.offers') }}</h2>
         @forelse ($offers as $offer)
             <article class="item-card">
@@ -42,6 +62,15 @@
                     $status = $offer->is_active ? 'active' : 'inactive';
                 @endphp
                 <span class="metadata" data-i18n="catalogue.{{ $status }}">{{ __('catalogue.'.$status) }}</span>
+                @unless ($offer->branch_active)
+                    <p class="metadata" data-i18n="catalogue.branch_inactive">{{ __('catalogue.branch_inactive') }}</p>
+                @endunless
+                @unless ($offer->course_active)
+                    <p class="metadata" data-i18n="catalogue.course_inactive">{{ __('catalogue.course_inactive') }}</p>
+                @endunless
+                @if ($courses->contains('id', $offer->course_id))
+                    <a class="text-link" href="{{ route('courses.show', $offer->course_code) }}" data-i18n="catalogue.view_course_page">{{ __('catalogue.view_course_page') }}</a>
+                @endif
             </article>
         @empty
             <p data-i18n="portal.empty">{{ __('portal.empty') }}</p>

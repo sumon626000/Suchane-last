@@ -15,6 +15,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
     steps:
       - name: Check out the release
         uses: actions/checkout@v6
@@ -41,6 +45,70 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y lftp
+
+      - name: Prepare one-use deployment credentials
+        shell: bash
+        run: |
+          token="$(openssl rand -hex 32)"
+          echo "::add-mask::$token"
+          echo "DEPLOY_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "DEPLOY_ENDPOINT=release-$(openssl rand -hex 16).php" >> "$GITHUB_ENV"
+          export RELEASE_TOKEN="$token"
+          python3 - <<'PY'
+          import hashlib, os, pathlib, time
+          source = pathlib.Path("resources/deploy/hostinger-release.php").read_text()
+          source = source.replace("__TOKEN_HASH__", hashlib.sha256(os.environ["RELEASE_TOKEN"].encode()).hexdigest())
+          source = source.replace("__EXPIRES_AT__", str(int(time.time()) + 2400))
+          pathlib.Path(os.environ["RUNNER_TEMP"], "hostinger-release.php").write_text(source)
+          PY
+
+      - name: Back up deployed application files
+        shell: bash
+        run: |
+          if [[ ! "$FTP_SERVER" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ || ! "$FTP_USERNAME" =~ ^[a-zA-Z0-9_.@-]+$ || -z "$LFTP_PASSWORD" ]]; then
+            echo 'Check FTP_SERVER, FTP_USERNAME and FTP_PASSWORD in repository secrets.' >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/hostinger-previous"
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 2
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set ssl:check-hostname no
+          lcd "$RUNNER_TEMP/hostinger-previous"
+          cls -1 artisan
+          get .htaccess
+          get artisan
+          mirror --no-perms --no-symlinks app app
+          !mkdir -p "$RUNNER_TEMP/hostinger-previous/bootstrap"
+          get bootstrap/app.php -o bootstrap/app.php
+          get bootstrap/providers.php -o bootstrap/providers.php
+          mirror --no-perms --no-symlinks config config
+          mirror --no-perms --no-symlinks database/migrations database/migrations
+          mirror --no-perms --no-symlinks database/seeders database/seeders
+          mirror --no-perms --no-symlinks lang lang
+          mirror --no-perms --no-symlinks --exclude-glob 'storage/**' public public
+          mirror --no-perms --no-symlinks resources resources
+          mirror --no-perms --no-symlinks routes routes
+          put "$RUNNER_TEMP/hostinger-release.php" -o public/$DEPLOY_ENDPOINT
+          bye
+          LFTP
+
+      - name: Save database backup and enter maintenance
+        id: prepare
+        shell: bash
+        run: |
+          if ! curl --fail-with-body --silent --show-error --max-time 180 \
+            -H "X-Deployment-Token: $DEPLOY_TOKEN" --data 'phase=prepare' \
+            "https://suchana.bd/$DEPLOY_ENDPOINT" > "$RUNNER_TEMP/preparation.json"; then
+            cat "$RUNNER_TEMP/preparation.json"
+            exit 1
+          fi
+          jq -e '.ok == true' "$RUNNER_TEMP/preparation.json"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload to Hostinger
         shell: bash
@@ -69,3 +137,70 @@ jobs:
           mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
           bye
           LFTP
+
+      - name: Apply migrations, publish demo sessions and resume
+        shell: bash
+        run: |
+          if ! curl --fail-with-body --silent --show-error --max-time 180 \
+            -H "X-Deployment-Token: $DEPLOY_TOKEN" --data 'phase=finalize' \
+            "https://suchana.bd/$DEPLOY_ENDPOINT" > "$RUNNER_TEMP/finalization.json"; then
+            cat "$RUNNER_TEMP/finalization.json"
+            exit 1
+          fi
+          jq -e '.ok == true and .demo_sessions == 3' "$RUNNER_TEMP/finalization.json"
+
+      - name: Verify the live release
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --max-time 30 https://suchana.bd/up > /dev/null
+          curl --fail --silent --show-error --max-time 30 https://suchana.bd/admin/login > /dev/null
+          curl --fail --silent --show-error --max-time 30 https://suchana.bd/courses/demo-driving > "$RUNNER_TEMP/course.html"
+          for number in 1 2 3; do
+            grep -q "Demo Driving Admission Session $number" "$RUNNER_TEMP/course.html"
+          done
+          curl --fail --silent --show-error --max-time 30 https://suchana.bd/css/portal-themes.css > /dev/null
+
+      - name: Restore previous application if deployment failed
+        if: failure() && steps.prepare.outputs.ready == 'true'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/hostinger-previous"
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" <<'LFTP'
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 2
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set ssl:check-hostname no
+          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
+          bye
+          LFTP
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -H "X-Deployment-Token: $DEPLOY_TOKEN" --data 'phase=rollback' \
+            "https://suchana.bd/$DEPLOY_ENDPOINT"
+
+      - name: Remove the temporary deployment endpoint
+        if: always() && env.DEPLOY_ENDPOINT != ''
+        shell: bash
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" "ftp://$FTP_SERVER:21" <<LFTP
+          set cmd:fail-exit yes
+          set net:timeout 20
+          set net:max-retries 2
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set ssl:check-hostname no
+          rm -f public/$DEPLOY_ENDPOINT
+          bye
+          LFTP
+
+      - name: Retain the previous application for rollback
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-previous-${{ github.run_id }}
+          path: ${{ runner.temp }}/hostinger-previous
+          retention-days: 7
+          include-hidden-files: true

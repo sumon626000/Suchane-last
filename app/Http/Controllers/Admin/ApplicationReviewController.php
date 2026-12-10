@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\EbtDocumentController;
+use App\Models\User;
 use App\Support\AccountAccess;
 use App\Support\AdmissionWorkflow;
 use App\Support\EbtDrafts;
@@ -12,8 +13,10 @@ use App\Support\LocalizedValues;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -32,8 +35,38 @@ class ApplicationReviewController extends Controller
         $courses = DB::table('courses')->whereIn('id', (clone $offerings)->select('course_id'))->orderBy('title_en')->get(['id', 'title_bn', 'title_en']);
         $sessions = DB::table('admission_sessions')->whereIn('id', $offerings->select('admission_session_id'))->latest('opens_at')->get(['id', 'title_bn', 'title_en']);
         $applications = $query->paginate(20)->withQueryString();
+        $reviewers = User::query()->where('is_active', true)->get()->filter(function (User $user) use ($scope): bool {
+            $branches = $this->workflow->branches($user);
 
-        return view('ebt.office-index', compact('applications', 'branches', 'courses', 'sessions'));
+            return $branches === null || ($branches !== [] && ($scope === null || array_intersect($scope, $branches) !== []));
+        });
+        $workload = $this->records($request)->whereIn('applications.status', ['pending', 'submitted', 'verified', 'under_review'])
+            ->select('applications.assigned_reviewer_id')->selectRaw('count(*) as total')
+            ->reorder()->groupBy('applications.assigned_reviewer_id')->pluck('total', 'applications.assigned_reviewer_id');
+
+        return view('ebt.office-index', compact('applications', 'branches', 'courses', 'sessions', 'reviewers', 'workload'));
+    }
+
+    public function assign(Request $request, int $application): RedirectResponse
+    {
+        $data = $request->validate([
+            'reviewer' => ['present', 'nullable', 'integer', 'exists:users,id'],
+            'previous_reviewer' => ['present', 'nullable', 'integer'],
+        ]);
+        DB::transaction(function () use ($request, $application, $data): void {
+            $draft = $this->workflow->officeApplication($request->user(), $application, lock: true);
+            if ((int) $draft->assigned_reviewer_id !== (int) $data['previous_reviewer']) {
+                throw ValidationException::withMessages(['reviewer' => __('review.assignment_changed')]);
+            }
+            if ($data['reviewer'] !== null) {
+                $reviewer = User::query()->where('is_active', true)->findOrFail($data['reviewer']);
+                $this->workflow->officeApplication($reviewer, $application);
+            }
+            $draft->forceFill(['assigned_reviewer_id' => $data['reviewer']])->save();
+            $this->access->audit('admission.assigned', $request->user(), resource: 'applications', resourceId: $application);
+        });
+
+        return to_route('office.applications.index')->with('success', __('portal.saved'));
     }
 
     public function show(Request $request, int $application): View
@@ -45,9 +78,26 @@ class ApplicationReviewController extends Controller
         $history = $this->workflow->history($draft);
         $transitions = AdmissionWorkflow::transitions($draft->status);
         $revision = (int) ($history->first()?->id ?? 0);
+        $privateNote = $draft->encrypted_private_review_note === null ? '' : Crypt::decryptString($draft->encrypted_private_review_note);
         $this->access->audit('admission.review_opened', $request->user(), resource: 'applications', resourceId: $application);
 
-        return view('ebt.preview', compact('draft', 'policy', 'data', 'documents', 'history', 'transitions', 'revision') + ['office' => true]);
+        return view('ebt.preview', compact('draft', 'policy', 'data', 'documents', 'history', 'transitions', 'revision', 'privateNote') + ['office' => true]);
+    }
+
+    public function privateNote(Request $request, int $application): RedirectResponse
+    {
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:2000'], 'previous_note' => ['nullable', 'string', 'max:2000']]);
+        DB::transaction(function () use ($request, $application, $data): void {
+            $draft = $this->workflow->officeApplication($request->user(), $application, lock: true);
+            $previous = $draft->encrypted_private_review_note === null ? '' : Crypt::decryptString($draft->encrypted_private_review_note);
+            if ($previous !== ($data['previous_note'] ?? '')) {
+                throw ValidationException::withMessages(['note' => __('review.note_changed')]);
+            }
+            $draft->forceFill(['encrypted_private_review_note' => filled($data['note'] ?? null) ? Crypt::encryptString($data['note']) : null])->save();
+            $this->access->audit('admission.private_note_saved', $request->user(), resource: 'applications', resourceId: $application);
+        });
+
+        return to_route('office.applications.show', $application)->with('success', __('portal.saved'));
     }
 
     public function document(Request $request, int $application, int $document, EbtDocumentController $files): Response
@@ -108,6 +158,7 @@ class ApplicationReviewController extends Controller
             'session' => ['nullable', 'integer', 'min:1'],
             'course' => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', Rule::in(AdmissionWorkflow::Statuses)],
+            'assigned' => ['nullable', 'in:mine,unassigned'],
         ]);
         if ($scope !== null && isset($filter['branch'])) {
             abort_unless(in_array((int) $filter['branch'], $scope, true), 404);
@@ -136,8 +187,13 @@ class ApplicationReviewController extends Controller
             };
             $query->whereIn('applications.status', $statuses);
         }
+        if (($filter['assigned'] ?? null) === 'mine') {
+            $query->where('applications.assigned_reviewer_id', $request->user()->id);
+        } elseif (($filter['assigned'] ?? null) === 'unassigned') {
+            $query->whereNull('applications.assigned_reviewer_id');
+        }
 
-        return $query->latest('applications.id')->select(['applications.id', 'applications.tracking_number', 'applications.status', 'applications.submitted_at',
+        return $query->latest('applications.id')->select(['applications.id', 'applications.assigned_reviewer_id', 'applications.tracking_number', 'applications.status', 'applications.submitted_at',
             'branches.code as branch_code', 'branches.name_bn as branch_bn', 'branches.name_en as branch_en',
             'courses.code as course_code', 'courses.title_bn as course_bn', 'courses.title_en as course_en', 'users.name as student_name']);
     }

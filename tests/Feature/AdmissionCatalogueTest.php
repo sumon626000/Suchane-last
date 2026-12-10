@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Application;
 use App\Models\User;
+use Database\Seeders\DemoAdmissionSessionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -160,6 +161,118 @@ class AdmissionCatalogueTest extends TestCase
         $this->postJson(route('account.admission-selection.store'), [
             'offering_id' => $offering, 'branch_id' => $branch, 'course_id' => $course, 'session_id' => $session,
         ])->assertUnprocessable()->assertJsonValidationErrors('offering_id');
+    }
+
+    public function test_admin_session_setup_reports_each_missing_step_and_publishes_on_the_course_page(): void
+    {
+        $this->freezeTime();
+        $this->seed();
+        $this->asVerifiedOffice($this->account('admin'));
+        $branch = $this->branch('publication-branch');
+        $course = $this->course('publication-course');
+        $dates = $this->sessionDates('publication-session');
+        $this->post(route('catalogue.sessions.store'), $dates)->assertRedirect();
+        $session = DB::table('admission_sessions')->where('code', $dates['code'])->value('id');
+        $this->withSession(['preferred_language' => 'en'])->get(route('catalogue.sessions.show', $session))
+            ->assertOk()->assertSeeText(__('catalogue.visibility_draft', [], 'en'))
+            ->assertSeeText(__('catalogue.missing_active_offer', [], 'en'))
+            ->assertSeeText(__('catalogue.missing_published_form', [], 'en'));
+        $publish = route('catalogue.sessions.publication', $session);
+        $this->postJson($publish, ['publication' => 'publish'])->assertUnprocessable()
+            ->assertJsonValidationErrors('publication')->assertJsonStructure(['message', 'reference', 'errors']);
+        $this->post(route('catalogue.offerings.store', $session), [
+            'branch_id' => $branch, 'course_id' => $course, 'capacity' => 20, 'fee' => '100', 'is_active' => true,
+        ])->assertRedirect();
+        $version = $this->draftVersion($session, 'Publication declaration');
+        $this->postJson($publish, ['publication' => 'publish'])->assertUnprocessable()
+            ->assertJsonPath('errors.publication.0', __('catalogue.missing_published_form'));
+        $this->post(route('catalogue.versions.publish', [$session, $version]))->assertRedirect();
+        $page = route('courses.show', 'publication-course');
+        $this->get($page)->assertOk()->assertDontSeeText('Test admission session');
+        $this->post($publish, ['publication' => 'publish'])->assertRedirect();
+        $this->get($page)->assertOk()->assertSeeText('Test admission session')->assertSeeText('BDT 100.00');
+        $this->get(route('catalogue.sessions.show', $session))->assertOk()
+            ->assertSeeText(__('catalogue.visibility_ready'))->assertSee($page);
+        $this->post($publish, ['publication' => 'archive'])->assertRedirect();
+        $this->get($page)->assertOk()->assertDontSeeText('Test admission session');
+        $this->post($publish, ['publication' => 'publish'])->assertRedirect();
+        $this->get($page)->assertOk()->assertSeeText('Test admission session');
+        DB::table('admission_sessions')->where('id', $session)->update(['closes_at' => now()->subMinute()]);
+        $this->get($page)->assertOk()->assertDontSeeText('Test admission session');
+        $this->postJson($publish, ['publication' => 'publish'])->assertUnprocessable()
+            ->assertJsonPath('errors.publication.0', __('catalogue.session_expired'));
+    }
+
+    public function test_published_upcoming_session_is_visible_but_cannot_be_selected_until_it_opens(): void
+    {
+        $this->freezeTime();
+        $this->seed();
+        $branch = $this->branch('future-branch');
+        $course = $this->course('future-course');
+        $session = $this->createSession('future-intake');
+        DB::table('admission_sessions')->where('id', $session)->update(['opens_at' => now()->addHours(2)]);
+        $offering = $this->offering($session, $branch, $course);
+        $this->asVerifiedOffice($this->account('admin'));
+        $version = $this->draftVersion($session, 'Future declaration');
+        $this->post(route('catalogue.versions.publish', [$session, $version]))->assertRedirect();
+        $this->post(route('catalogue.sessions.publication', $session), ['publication' => 'publish'])->assertRedirect();
+        $this->withSession(['preferred_language' => 'en'])->get(route('courses.show', 'future-course'))->assertOk()
+            ->assertSeeText('Upcoming')->assertSeeText(__('catalogue.admission_not_started', [], 'en'))
+            ->assertDontSee('data-i18n="catalogue.sign_in_select"', false);
+        $student = $this->account('student', $branch)->refresh();
+        $this->actingAs($student, 'web')->withSession(['web_auth_version' => $student->auth_version]);
+        $choice = ['offering_id' => $offering, 'branch_id' => $branch, 'course_id' => $course, 'session_id' => $session];
+        $this->postJson(route('account.admission-selection.store'), $choice)->assertUnprocessable()->assertJsonValidationErrors('offering_id');
+        $this->travel(3)->hours();
+        $this->post(route('account.admission-selection.store'), $choice)->assertRedirect();
+        $this->get(route('courses.show', 'future-course'))->assertOk()->assertDontSee('data-i18n="catalogue.admission_not_started"', false);
+    }
+
+    public function test_three_demo_sessions_are_visible_and_rerunning_the_seeder_preserves_office_edits(): void
+    {
+        $this->seed();
+        $this->branch('demo-branch');
+        $this->course('demo-driving');
+        $this->seed(DemoAdmissionSessionsSeeder::class);
+        $this->assertDatabaseCount('admission_sessions', 3);
+        $session = DB::table('admission_sessions')->where('code', 'demo-driving-session-1')->value('id');
+        DB::table('admission_sessions')->where('id', $session)->update(['title_en' => 'Office edited session']);
+        $this->seed(DemoAdmissionSessionsSeeder::class);
+        $this->assertDatabaseCount('admission_sessions', 3);
+        $this->assertDatabaseCount('admission_offerings', 3);
+        $this->assertDatabaseCount('admission_form_versions', 3);
+        $this->withSession(['preferred_language' => 'en'])->get(route('courses.show', 'demo-driving'))->assertOk()
+            ->assertSeeText('Office edited session')->assertSeeText('Demo Driving Admission Session 2')
+            ->assertSeeText('Demo Driving Admission Session 3')->assertDontSee('data-i18n="catalogue.no_current_offerings"', false);
+    }
+
+    public function test_course_hides_unready_offerings_and_admin_explains_inactive_dependencies(): void
+    {
+        $this->seed();
+        $this->freezeTime();
+        $this->asVerifiedOffice($this->account('admin'));
+        $branch = $this->branch('visible-branch');
+        $course = $this->course('visible-course');
+        $session = $this->createSession('visible-intake');
+        $offer = $this->offering($session, $branch, $course);
+        DB::table('admission_sessions')->where('id', $session)->update(['published_at' => now()]);
+        $page = route('courses.show', 'visible-course');
+        $this->get($page)->assertOk()->assertViewHas('offerings', fn ($rows) => $rows->isEmpty());
+        $version = $this->draftVersion($session, 'Visibility declaration');
+        $this->post(route('catalogue.versions.publish', [$session, $version]))->assertRedirect();
+        $this->get($page)->assertOk()->assertViewHas('offerings', fn ($rows) => $rows->count() === 1);
+        DB::table('admission_offerings')->where('id', $offer)->update(['is_active' => false]);
+        $this->get($page)->assertOk()->assertViewHas('offerings', fn ($rows) => $rows->isEmpty());
+        DB::table('admission_offerings')->where('id', $offer)->update(['is_active' => true]);
+        DB::table('branches')->where('id', $branch)->update(['is_active' => false]);
+        $this->get($page)->assertOk()->assertViewHas('offerings', fn ($rows) => $rows->isEmpty());
+        $this->get(route('catalogue.sessions.show', $session))->assertOk()
+            ->assertSee('data-i18n="catalogue.branch_inactive"', false);
+        DB::table('branches')->where('id', $branch)->update(['is_active' => true]);
+        DB::table('courses')->where('id', $course)->update(['is_active' => false]);
+        $this->get($page)->assertNotFound();
+        $this->get(route('catalogue.sessions.show', $session))->assertOk()
+            ->assertSee('data-i18n="catalogue.course_inactive"', false);
     }
 
     private function draftVersion(int $session, string $declaration): int

@@ -7,6 +7,7 @@
     <section class="panel portal-stack">
         <a class="text-link" href="{{ $admissionSession ? route('catalogue.sessions.show', $admissionSession->id) : route('catalogue.sessions.index') }}" data-i18n="catalogue.sessions">{{ __('catalogue.sessions') }}</a>
         <h1 class="admin-title" data-i18n="catalogue.{{ $title }}">{{ __('catalogue.'.$title) }}</h1>
+        <p data-i18n="catalogue.session_setup_hint">{{ __('catalogue.session_setup_hint') }}</p>
         <form class="form-grid" method="post" action="{{ $admissionSession ? route('catalogue.sessions.update', $admissionSession->id) : route('catalogue.sessions.store') }}">
             @csrf
             @if ($admissionSession)

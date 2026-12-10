@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'accent_color' => 'মূল রং',
+    'appearance_settings' => 'রং ও থিম সেটিংস',
+    'color_green' => 'সবুজ',
+    'color_blue' => 'নীল',
+    'color_purple' => 'বেগুনি',
+    'color_teal' => 'টিল',
     'student_registration' => 'শিক্ষার্থী নিবন্ধন',
     'stp_registration' => 'এসটিপি নিবন্ধন',
     'registration_coming_soon' => 'শীঘ্রই আসছে',

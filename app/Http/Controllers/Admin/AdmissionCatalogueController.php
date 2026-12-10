@@ -48,13 +48,16 @@ class AdmissionCatalogueController extends Controller
             ->join('courses', 'courses.id', '=', 'offers.course_id')->where('offers.admission_session_id', $session)
             ->when($scope !== null, fn ($query) => $query->whereIn('offers.branch_id', $scope))
             ->orderBy('branches.position')->orderBy('courses.position')->orderBy('offers.id')
-            ->get(['offers.*', 'branches.name_bn', 'branches.name_en', 'courses.title_bn', 'courses.title_en']);
+            ->get(['offers.*', 'branches.name_bn', 'branches.name_en', 'branches.is_active as branch_active',
+                'courses.title_bn', 'courses.title_en', 'courses.code as course_code', 'courses.is_active as course_active']);
         $versions = $global ? DB::table('admission_form_versions')->where('admission_session_id', $session)->orderByDesc('version')->get() : collect();
         $branches = DB::table('branches')->where('is_active', true)->when($scope !== null, fn ($query) => $query->whereIn('id', $scope))
             ->orderBy('position')->orderBy('id')->get();
         $courses = DB::table('courses')->where('is_active', true)->orderBy('position')->orderBy('id')->get();
 
-        return view('catalogue-admin.session', compact('admissionSession', 'global', 'offers', 'versions', 'branches', 'courses'));
+        $publicationIssues = $this->catalogue->publicationIssues($admissionSession);
+
+        return view('catalogue-admin.session', compact('admissionSession', 'global', 'offers', 'versions', 'branches', 'courses', 'publicationIssues'));
     }
 
     public function edit(Request $request, int $session): View
@@ -86,11 +89,9 @@ class AdmissionCatalogueController extends Controller
         DB::transaction(function () use ($request, $session, $action): void {
             $admissionSession = $this->sessionRecord($request, $session, lock: true);
             if ($action === 'publish') {
-                $ready = DB::table('admission_offerings as offers')->join('branches', 'branches.id', '=', 'offers.branch_id')
-                    ->join('courses', 'courses.id', '=', 'offers.course_id')->where('offers.admission_session_id', $session)
-                    ->where('offers.is_active', true)->where('branches.is_active', true)->where('courses.is_active', true)->exists();
-                if (! $ready || ! $this->catalogue->latestPublishedForm($session) || $admissionSession->closes_at <= now()->toDateTimeString()) {
-                    throw ValidationException::withMessages(['publication' => __('catalogue.publish_requirements')]);
+                $issues = $this->catalogue->publicationIssues($admissionSession);
+                if ($issues !== []) {
+                    throw ValidationException::withMessages(['publication' => array_map(fn (string $issue): string => __('catalogue.'.$issue), $issues)]);
                 }
             }
 

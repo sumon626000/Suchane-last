@@ -81,6 +81,7 @@ Route::get('/reset-password/{token}', [PasswordRecoveryController::class, 'reset
 Route::post('/reset-password', [PasswordRecoveryController::class, 'reset'])->middleware('throttle:account-recovery')->name('password.update');
 Route::middleware(EnsureAccountSession::class)->group(function (): void {
     Route::get('/student', StudentDashboardController::class)->name('account.dashboard');
+    Route::put('/student/notifications/{notification}/read', [StudentDashboardController::class, 'readNotification'])->whereNumber('notification')->name('account.notifications.read');
     Route::get('/trainer', [AttendanceController::class, 'trainer'])->name('attendance.trainer');
     Route::get('/attendance', [AttendanceController::class, 'trainer'])->name('attendance.trainer.legacy');
     Route::get('/attendance/scan', [AttendanceController::class, 'scan'])->name('attendance.scan');
@@ -205,6 +206,8 @@ Route::prefix('admin')->name('office.')->group(function (): void {
             Route::post('/communications/deliveries/{delivery}/retry', [CommunicationsController::class, 'retry'])->whereNumber('delivery')->name('retry');
         });
         Route::get('/applications', [ApplicationReviewController::class, 'index'])->name('applications.index');
+        Route::put('/applications/{application}/assignment', [ApplicationReviewController::class, 'assign'])->whereNumber('application')->name('applications.assign');
+        Route::put('/applications/{application}/private-note', [ApplicationReviewController::class, 'privateNote'])->whereNumber('application')->name('applications.private-note');
         Route::get('/applications/export', [ApplicationReviewController::class, 'export'])->name('applications.export');
         Route::get('/applications/{application}', [ApplicationReviewController::class, 'show'])->whereNumber('application')->name('applications.show');
         Route::put('/applications/{application}', [ApplicationReviewController::class, 'update'])->whereNumber('application')->name('applications.update');

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\AdmissionWorkflow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -127,6 +128,88 @@ class AdmissionWorkflowTest extends TestCase
         $this->assertDatabaseHas('admission_offerings', ['id' => $intake['offering'], 'reserved_seats' => 0]);
         $this->decision($second, 'approved', app(AdmissionWorkflow::class)->latestAction($second))->assertRedirect();
         $this->assertDatabaseHas('admission_offerings', ['id' => $intake['offering'], 'reserved_seats' => 1]);
+    }
+
+    public function test_assignment_is_scoped_reassignable_and_protects_against_stale_updates(): void
+    {
+        $intake = $this->intake();
+        $draft = $this->openDraft();
+        $this->complete($draft, $intake);
+        $this->postJson(route('account.ebt.submit', $draft->id), ['submission' => 'initial'])->assertOk();
+        $staff = $this->office('branch-manager', $intake['branch']);
+        $outsider = User::factory()->create();
+        $this->asOffice($staff);
+        $route = route('office.applications.assign', $draft->id);
+        $this->put($route, ['reviewer' => $staff->id, 'previous_reviewer' => null])->assertRedirect();
+        $this->assertDatabaseHas('applications', ['id' => $draft->id, 'assigned_reviewer_id' => $staff->id]);
+        $this->get(route('office.applications.index', ['assigned' => 'mine']))->assertOk()->assertSee($draft->refresh()->tracking_number);
+        $this->putJson($route, ['reviewer' => null, 'previous_reviewer' => null])->assertUnprocessable();
+        $this->putJson($route, ['reviewer' => $outsider->id, 'previous_reviewer' => $staff->id])->assertForbidden();
+        $this->put($route, ['reviewer' => null, 'previous_reviewer' => $staff->id])->assertRedirect();
+        $this->assertDatabaseHas('applications', ['id' => $draft->id, 'assigned_reviewer_id' => null]);
+        $noteRoute = route('office.applications.private-note', $draft->id);
+        $this->put($noteRoute, ['note' => 'Private reviewer observation'])->assertRedirect();
+        $this->assertNotSame('Private reviewer observation', $draft->refresh()->encrypted_private_review_note);
+        $this->assertArrayNotHasKey('encrypted_private_review_note', $draft->toArray());
+        $this->get(route('office.applications.show', $draft->id))->assertOk()->assertSeeText('Private reviewer observation');
+        $this->putJson($noteRoute, ['note' => 'Overwrite'])->assertUnprocessable();
+        $this->actingAs($intake['student'], 'web')->withSession(['web_auth_version' => $intake['student']->auth_version]);
+        $this->get(route('account.ebt.preview', $draft->id))->assertOk()->assertDontSee('Private reviewer observation');
+        Auth::guard('office')->logout();
+        $this->put($noteRoute, ['note' => 'Unauthorized'])->assertRedirect(route('office.login'));
+    }
+
+    public function test_student_notifications_are_owned_idempotently_read_and_localized_with_deadlines(): void
+    {
+        $intake = $this->intake();
+        $draft = $this->openDraft();
+        Storage::fake('admission_documents');
+        $this->complete($draft, $intake);
+        $this->postJson(route('account.ebt.submit', $draft->id), ['submission' => 'initial'])->assertOk();
+        $notification = DB::table('notification_deliveries')
+            ->where('recipient_user_id', $intake['student']->id)->first();
+        $this->assertNotNull($notification);
+        $this->withSession(['preferred_language' => 'en'])->get(route('account.dashboard'))->assertOk()
+            ->assertSeeText('Notifications and deadlines')->assertSeeText('Mark as read');
+        $read = route('account.notifications.read', $notification->id);
+        $this->put($read)->assertRedirect(route('account.dashboard'));
+        $readAt = DB::table('notification_deliveries')->where('id', $notification->id)->value('read_at');
+        $this->assertNotNull($readAt);
+        $this->travel(1)->minutes();
+        $this->put($read)->assertRedirect();
+        $this->assertSame($readAt, DB::table('notification_deliveries')->where('id', $notification->id)->value('read_at'));
+        $this->travelBack();
+        $draft->forceFill(['status' => 'correction_requested'])->save();
+        DB::table('admission_sessions')->where('id', $intake['session'])->update(['closes_at' => now()->subMinute()]);
+        $this->get(route('account.dashboard'))->assertOk()->assertSeeText('The deadline has passed')
+            ->assertSee(route('account.ebt.preview', $draft->id));
+        $this->withSession(['preferred_language' => 'bn'])->get(route('account.dashboard'))->assertOk()
+            ->assertSeeText(__('review.notifications_deadlines', [], 'bn'));
+        $other = $this->ebtStudent($intake['branch']);
+        $this->actingAs($other, 'web')->withSession(['web_auth_version' => $other->auth_version])
+            ->put($read)->assertNotFound();
+    }
+
+    public function test_review_controls_and_shortcuts_have_english_and_bengali_labels(): void
+    {
+        Storage::fake('admission_documents');
+        $intake = $this->intake();
+        $draft = $this->openDraft();
+        $this->complete($draft, $intake);
+        $this->postJson(route('account.ebt.submit', $draft->id), ['submission' => 'initial'])->assertOk();
+        $this->asOffice($this->office('branch-manager', $intake['branch']));
+        foreach (['en', 'bn'] as $locale) {
+            $this->withSession(['preferred_language' => $locale]);
+            $this->get(route('office.dashboard'))->assertOk()
+                ->assertSee(route('office.applications.index', ['assigned' => 'mine']));
+            $this->get(route('office.applications.index'))->assertOk()
+                ->assertSeeText(__('review.workload', [], $locale))
+                ->assertSeeText(__('review.save_assignment', [], $locale));
+            $this->get(route('office.applications.show', $draft->id))->assertOk()
+                ->assertSeeText(__('review.before_approval', [], $locale))
+                ->assertSeeText(__('review.private_note', [], $locale))
+                ->assertSeeText(__('review.address_template', [], $locale));
+        }
     }
 
     private function complete(Application $draft, array $intake): void

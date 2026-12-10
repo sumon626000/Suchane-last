@@ -46,6 +46,10 @@
                 </dl>
             @endif
             <div class="service-grid">
+                @can('review-applications')
+                    <a class="service-card" href="{{ route('office.applications.index', ['status' => 'pending']) }}">{{ __('review.pending') }}</a>
+                    <a class="service-card" href="{{ route('office.applications.index', ['assigned' => 'mine']) }}">{{ __('review.mine_workload') }}</a>
+                @endcan
                 @can('manage-portal-content')
                     <a class="service-card" href="{{ route('portal-admin.contents.index') }}" data-i18n="portal.admin_title">{{ __('portal.admin_title') }}</a>
                 @endcan
@@ -60,6 +64,9 @@
         @endif
 
         @if ($screen === 'office_settings')
+            @can('manage-portal-content')
+                <a class="portal-action" href="{{ route('portal-admin.settings.edit') }}" data-i18n="portal.appearance_settings">{{ __('portal.appearance_settings') }}</a>
+            @endcan
             @foreach (['email' => 'change_email', 'password' => 'change_password', 'recovery' => 'rotate_codes'] as $action => $label)
                 <details class="item-card">
                     <summary data-i18n="accounts.{{ $label }}">{{ __('accounts.'.$label) }}</summary>

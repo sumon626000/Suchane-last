@@ -24,6 +24,7 @@ class PortalSettingsController extends Controller
             'hero_title_en' => ['sometimes', 'nullable', 'string', 'max:200'],
             'support_email' => ['required', 'email', 'max:254'],
             'default_theme' => ['required', 'in:light,dark'],
+            'accent_color' => ['sometimes', 'required', 'in:green,blue,purple,teal'],
             'whatsapp_url' => ['nullable', 'url:http,https', 'max:2048'],
             'facebook_url' => ['nullable', 'url:http,https', 'max:2048'],
             'youtube_url' => ['nullable', 'url:http,https', 'max:2048'],

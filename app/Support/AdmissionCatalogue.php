@@ -31,6 +31,11 @@ class AdmissionCatalogue
 
     public function openOfferings(): Builder
     {
+        return $this->publishedOfferings()->where('admission_sessions.opens_at', '<=', now());
+    }
+
+    public function publishedOfferings(): Builder
+    {
         $now = now();
 
         return DB::table('admission_offerings')
@@ -39,7 +44,27 @@ class AdmissionCatalogue
             ->join('admission_sessions', 'admission_sessions.id', '=', 'admission_offerings.admission_session_id')
             ->where('admission_offerings.is_active', true)->where('branches.is_active', true)->where('courses.is_active', true)
             ->whereNull('admission_sessions.archived_at')->where('admission_sessions.published_at', '<=', $now)
-            ->where('admission_sessions.opens_at', '<=', $now)->where('admission_sessions.closes_at', '>', $now);
+            ->where('admission_sessions.closes_at', '>', $now);
+    }
+
+    /** @return list<string> */
+    public function publicationIssues(stdClass $session): array
+    {
+        $issues = [];
+        $activeOffer = DB::table('admission_offerings as offers')->join('branches', 'branches.id', '=', 'offers.branch_id')
+            ->join('courses', 'courses.id', '=', 'offers.course_id')->where('offers.admission_session_id', $session->id)
+            ->where('offers.is_active', true)->where('branches.is_active', true)->where('courses.is_active', true)->exists();
+        if (! $activeOffer) {
+            $issues[] = 'missing_active_offer';
+        }
+        if (! $this->latestPublishedForm($session->id)) {
+            $issues[] = 'missing_published_form';
+        }
+        if ($session->closes_at <= now()->toDateTimeString()) {
+            $issues[] = 'session_expired';
+        }
+
+        return $issues;
     }
 
     public function latestPublishedForm(int $sessionId): ?stdClass

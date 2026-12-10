@@ -26,6 +26,15 @@
                     @endforeach
                 </select>
             </label>
+            <label>
+                <span data-i18n="portal.accent_color">{{ __('portal.accent_color') }}</span>
+                <select name="accent_color">
+                    @foreach (['green', 'blue', 'purple', 'teal'] as $color)
+                        <option value="{{ $color }}" @selected(old('accent_color', $settings['accent_color'] ?? 'green') === $color) data-i18n="portal.color_{{ $color }}">{{ __('portal.color_'.$color) }}</option>
+                    @endforeach
+                </select>
+                @error('accent_color') <small class="field-error">{{ $message }}</small> @enderror
+            </label>
             @foreach (['whatsapp_url', 'facebook_url', 'youtube_url', 'instagram_url', 'chat_url'] as $key)
                 <label>
                     <span data-i18n="portal.{{ $key }}">{{ __('portal.'.$key) }}</span>

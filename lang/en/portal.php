@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'accent_color' => 'Main color',
+    'appearance_settings' => 'Colors and appearance',
+    'color_green' => 'Green',
+    'color_blue' => 'Blue',
+    'color_purple' => 'Purple',
+    'color_teal' => 'Teal',
     'notice_type' => 'Notice type',
     'about' => 'About Us',
     'services' => 'Our Services',

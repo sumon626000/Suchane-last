@@ -7,7 +7,7 @@
     }
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ $portalAppearance['default_theme'] ?? 'light' }}" data-accent="{{ $portalAppearance['accent_color'] ?? 'green' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,7 @@
     <title data-i18n="accounts.office_dashboard">{{ __('accounts.office_dashboard') }}</title>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/portal.css') }}?v={{ filemtime(public_path('css/portal.css')) }}">
+    <x-portal-theme :settings="$portalAppearance" />
 </head>
 <body>
     <a class="skip-link" href="#content" data-i18n="landing.skip">{{ __('landing.skip') }}</a>

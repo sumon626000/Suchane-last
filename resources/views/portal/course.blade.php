@@ -32,11 +32,16 @@
                     $available = max(0, $offering->capacity - $offering->reserved_seats);
                     $options = $batches->get($offering->id, collect());
                     $hasSeats = $available > 0 && ($options->isEmpty() || $options->contains(fn ($batch) => $batch->occupied < $batch->capacity));
+                    $opens = Carbon\CarbonImmutable::parse($offering->opens_at, 'UTC');
+                    $upcoming = $opens->isFuture();
                 @endphp
                 <section class="item-card course-offering">
                     <h2><x-localized-copy :bn="$offering->name_bn" :en="$offering->name_en" /></h2>
                     <p class="metadata"><x-localized-copy :bn="$offering->session_bn" :en="$offering->session_en" /></p>
+                    <p class="metadata" data-i18n="catalogue.{{ $upcoming ? 'upcoming' : 'open' }}">{{ __('catalogue.'.($upcoming ? 'upcoming' : 'open')) }}</p>
                     <dl class="item-details">
+                        <dt data-i18n="catalogue.opens_at">{{ __('catalogue.opens_at') }}</dt>
+                        <dd><x-localized-copy :bn="App\Support\LocalizedValues::dateTime($opens, App\Support\SiteLanguage::Bangla)" :en="App\Support\LocalizedValues::dateTime($opens, App\Support\SiteLanguage::English)" /></dd>
                         <dt data-i18n="portal.fee">{{ __('portal.fee') }}</dt>
                         <dd><x-localized-copy :bn="App\Support\LocalizedValues::taka($offering->fee_minor, App\Support\SiteLanguage::Bangla)" :en="App\Support\LocalizedValues::taka($offering->fee_minor, App\Support\SiteLanguage::English)" /></dd>
                         <dt data-i18n="portal.deadline">{{ __('portal.deadline') }}</dt>
@@ -81,7 +86,9 @@
                             @endforeach
                         </ul>
                     @endif
-                    @if ($offering->published_form_id && $hasSeats)
+                    @if ($upcoming)
+                        <p class="metadata" data-i18n="catalogue.admission_not_started">{{ __('catalogue.admission_not_started') }}</p>
+                    @elseif ($offering->published_form_id && $hasSeats)
                         @if (auth('web')->guest())
                             <a class="text-link" href="{{ route('login') }}" data-i18n="catalogue.sign_in_select">{{ __('catalogue.sign_in_select') }}</a>
                         @elseif (auth('web')->user()->primary_branch_id === $offering->branch_id)

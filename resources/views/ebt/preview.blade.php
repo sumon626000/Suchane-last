@@ -106,6 +106,39 @@
             </div>
         </section>
         @include('ebt.workflow')
+        @if ($office ?? false)
+            <section class="panel portal-stack ebt-print-actions">
+                <h2 class="panel-heading" data-i18n="review.before_approval">{{ __('review.before_approval') }}</h2>
+                <p>{{ $draft->tracking_number }} · {{ __('workflow.'.App\Support\AdmissionWorkflow::status($draft->status)) }}</p>
+                <p><x-localized-copy :bn="__('review.seat_summary', ['capacity' => $policy->offering->capacity, 'reserved' => $policy->offering->reserved_seats], 'bn')" :en="__('review.seat_summary', ['capacity' => $policy->offering->capacity, 'reserved' => $policy->offering->reserved_seats], 'en')" /></p>
+                <div class="catalog-grid">
+                    <div>
+                        <h3 data-i18n="review.application_data">{{ __('review.application_data') }}</h3>
+                        <p>{{ $data['applicant_bn'] ?? $data['applicant_en'] ?? '' }}</p>
+                        <p>{{ $data['mobile'] ?? '' }}</p>
+                        <p>{{ $data['identity_number'] ?? '' }}</p>
+                    </div>
+                    <div>
+                        <h3 data-i18n="review.check_documents">{{ __('review.check_documents') }}</h3>
+                        @foreach ($documents as $kind => $document)
+                            <a href="{{ route($documentRoute, [$draft->id, $document->id]) }}" target="_blank" rel="noopener">{{ __('ebt.doc_'.$kind) }}</a>
+                            @if (str_starts_with($document->media_type, 'image/'))
+                                <img src="{{ route($documentRoute, [$draft->id, $document->id]) }}" alt="{{ __('ebt.doc_'.$kind) }}" loading="lazy" style="display:block;max-width:100%;max-height:280px;object-fit:contain">
+                            @endif
+                        @endforeach
+                    </div>
+                </div>
+                <form method="post" action="{{ route('office.applications.private-note', $draft->id) }}" class="portal-stack">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="previous_note" value="{{ $privateNote }}">
+                    <label><span data-i18n="review.private_note">{{ __('review.private_note') }}</span>
+                        <textarea name="note" rows="4" maxlength="2000">{{ old('note', $privateNote) }}</textarea>
+                    </label>
+                    <button class="portal-action" type="submit" data-i18n="review.save_note">{{ __('review.save_note') }}</button>
+                </form>
+            </section>
+        @endif
         @isset($payment)
             @include('ebt.payment')
         @endisset
@@ -113,5 +146,8 @@
 @endsection
 
 @push('scripts')
+    @if ($office ?? false)
+        <script type="module" src="{{ asset('js/application-review.js') }}"></script>
+    @endif
     <script type="module" src="{{ asset('js/ebt-application.js') }}?v={{ filemtime(public_path('js/ebt-application.js')) }}"></script>
 @endpush

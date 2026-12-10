@@ -42,11 +42,17 @@
                 </label>
                 <label>
                     <span data-i18n="workflow.reason">{{ __('workflow.reason') }}</span>
-                    <textarea name="note" rows="3" maxlength="1000"></textarea>
+                    <textarea name="note" rows="3" maxlength="1000">{{ old('note') }}</textarea>
+                    <select data-correction-template data-i18n-aria-label="review.correction_template" aria-label="{{ __('review.correction_template') }}">
+                        <option value="" data-i18n="review.choose_template">{{ __('review.choose_template') }}</option>
+                        <option data-i18n="review.address_template">{{ __('review.address_template') }}</option>
+                        <option data-i18n="review.identity_template">{{ __('review.identity_template') }}</option>
+                        <option data-i18n="review.photo_template">{{ __('review.photo_template') }}</option>
+                    </select>
                 </label>
                 <label class="full-width">
-                    <span>{{ app()->isLocale('en') ? 'Fields or documents to correct (correction request only)' : 'সংশোধনযোগ্য তথ্য বা নথি (শুধু সংশোধনের অনুরোধে)' }}</span>
-                    <textarea name="correction_items" rows="3" maxlength="500" placeholder="{{ app()->isLocale('en') ? 'List each field or document on a separate line' : 'প্রতিটি তথ্য বা নথির নাম আলাদা লাইনে লিখুন' }}">{{ old('correction_items') }}</textarea>
+                    <span data-i18n="review.correction_items">{{ __('review.correction_items') }}</span>
+                    <textarea name="correction_items" rows="3" maxlength="500" data-i18n-placeholder="review.items_hint" placeholder="{{ __('review.items_hint') }}">{{ old('correction_items') }}</textarea>
                 </label>
                 <div class="full-width"><button class="portal-action" type="submit" data-i18n="workflow.decision">{{ __('workflow.decision') }}</button></div>
             </form>

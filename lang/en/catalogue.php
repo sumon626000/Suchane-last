@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'publication_checklist' => 'Course page visibility',
+    'session_setup_hint' => 'Saving creates a draft. Add an active branch/course offering, publish a form version, then publish this session. Published upcoming sessions appear with their opening date; applications begin when the session opens.',
+    'missing_active_offer' => 'Add an active offering for an active branch and course.',
+    'missing_published_form' => 'Create and publish an application form version.',
+    'session_expired' => 'The closing time has passed. Set a future closing time.',
+    'visibility_draft' => 'This session is a draft. Publish it after completing the steps below.',
+    'visibility_archived' => 'This session is archived. Publish it again to show eligible offerings.',
+    'visibility_ready' => 'Published active offerings are visible on their course pages.',
+    'admission_not_started' => 'Applications will open at the opening time shown above.',
+    'view_course_page' => 'View public course page',
+    'complete_offerings' => 'Set up branch and course offerings',
+    'complete_forms' => 'Set up and publish the application form',
     'identity_sides' => 'National ID upload mode',
     'single' => 'One attested copy',
     'front_back' => 'Separate front and back copies',

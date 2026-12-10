@@ -2,6 +2,32 @@
 
 @section('content')
     <div class="portal-stack student-dashboard">
+        <section id="my-notifications" class="panel portal-stack">
+            <h2 class="panel-heading" data-i18n="review.notifications_deadlines">{{ __('review.notifications_deadlines') }}</h2>
+            @foreach ($deadlines as $deadline)
+                @if ($deadline->closes_at)
+                    <p>{{ __('workflow.'.$deadline->status) }} · {{ Carbon\CarbonImmutable::parse($deadline->closes_at)->tz('Asia/Dhaka')->format('d-m-Y H:i') }}
+                        @if (Carbon\CarbonImmutable::parse($deadline->closes_at)->isPast()) · <span data-i18n="review.expired">{{ __('review.expired') }}</span> @endif
+                        <a href="{{ route('account.ebt.preview', $deadline->id) }}">{{ __('review.view_application') }}</a>
+                    </p>
+                @endif
+            @endforeach
+            @forelse ($notifications as $notification)
+                <article class="item-card">
+                    <p>{{ __('communications.'.$notification->event_code) }} · <span data-i18n="review.{{ $notification->read_at ? 'read' : 'unread' }}">{{ __('review.'.($notification->read_at ? 'read' : 'unread')) }}</span></p>
+                    <time>{{ Carbon\CarbonImmutable::parse($notification->created_at)->tz('Asia/Dhaka')->format('d-m-Y H:i') }}</time>
+                    @unless ($notification->read_at)
+                        <form method="post" action="{{ route('account.notifications.read', $notification->id) }}">
+                            @csrf @method('PUT')
+                            <button class="portal-action" type="submit" data-i18n="review.mark_read">{{ __('review.mark_read') }}</button>
+                        </form>
+                    @endunless
+                </article>
+            @empty
+                <p data-i18n="review.no_notifications">{{ __('review.no_notifications') }}</p>
+            @endforelse
+            {{ $notifications->links('portal.pagination') }}
+        </section>
         @if ($counts->get('draft', 0) || $counts->get('correction_requested', 0))
             <section class="panel portal-stack">
                 <h2 class="panel-heading">{{ app()->isLocale('en') ? 'Your next steps' : 'আপনার করণীয়' }}</h2>

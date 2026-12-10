@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Hidden(['encrypted_form_data', 'submission_key', 'admission_snapshot'])]
+#[Hidden(['encrypted_form_data', 'submission_key', 'admission_snapshot', 'encrypted_private_review_note'])]
 class Application extends Model
 {
     /** @use HasFactory<ApplicationFactory> */
