@@ -502,6 +502,12 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
     box-shadow: 0 0 0 3px white;
 }
 
+.homepage-course-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.homepage-course-tile { min-width: 0; }
+.homepage-course-tile a { display: block; overflow: hidden; border: 1px solid #dce5de; border-radius: 10px; background: #fff; }
+.homepage-course-tile img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: 10px; box-sizing: border-box; }
+.homepage-course-tile a:focus-visible { outline: 3px solid #087d34; outline-offset: 3px; }
+@media (max-width: 600px) { .homepage-course-grid { gap: 8px; } .homepage-course-tile img { padding: 4px; } }
 @media screen and (prefers-reduced-motion: no-preference) {
     :is(.portal-action, .quick-contact__button, .back-to-top) {
         transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, filter 160ms ease;

@@ -133,20 +133,6 @@
             @if ($courses->isNotEmpty())
                 <section class="panel">
                     <h2 class="panel-heading"><a href="{{ route('courses.index') }}" data-i18n="portal.courses">{{ __('portal.courses') }}</a></h2>
-                    <ul class="notice-list">
-                        @foreach ($courses->take(4) as $course)
-                            <li class="catalogue-preview">
-                                <a href="{{ route('courses.show', $course->code) }}" aria-label="{{ $course->title_bn }}">
-                                @if ($asset = $coursePhotos->get($course->code)?->assets->first())
-                                    <x-portal-asset :asset="$asset" />
-                                @else
-                                    <img src="{{ asset('images/logo-suchana.jpg') }}" alt="{{ $course->title_bn }}" loading="lazy">
-                                @endif
-                                </a>
-                                <a href="{{ route('courses.show', $course->code) }}"><x-localized-copy :bn="$course->title_bn" :en="$course->title_en" /></a>
-                            </li>
-                        @endforeach
-                    </ul>
                 </section>
             @endif
 

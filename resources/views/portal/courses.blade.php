@@ -4,15 +4,16 @@
     <section class="panel portal-stack">
         <h1 class="panel-heading" data-i18n="portal.courses">{{ __('portal.courses') }}</h1>
         @if ($courses->isNotEmpty())
-            <div class="catalog-grid">
+            <div class="homepage-course-grid">
                 @foreach ($courses as $course)
-                    <article class="item-card">
+                    <article class="homepage-course-tile">
+                        <a href="{{ route('courses.show', $course->code) }}" aria-label="{{ $course->title_bn }}">
                         @if ($asset = $photos->get($course->code)?->assets->first())
-                            <x-portal-asset :asset="$asset" />
+                            <img src="{{ route('portal.media', $asset) }}" alt="{{ $course->title_bn }}" loading="lazy" decoding="async">
+                        @else
+                            <img src="{{ asset('images/logo-suchana.jpg') }}" alt="{{ $course->title_bn }}" loading="lazy">
                         @endif
-                        <h2><a href="{{ route('courses.show', $course->code) }}"><x-localized-copy :bn="$course->title_bn" :en="$course->title_en" /></a></h2>
-                        <p><x-localized-copy :bn="$course->summary_bn" :en="$course->summary_en" /></p>
-                        <p class="metadata"><x-localized-copy :bn="$course->duration_bn" :en="$course->duration_en" /></p>
+                        </a>
                     </article>
                 @endforeach
             </div>
