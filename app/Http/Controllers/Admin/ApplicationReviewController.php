@@ -66,8 +66,13 @@ class ApplicationReviewController extends Controller
             'status' => ['required', Rule::in(AdmissionWorkflow::Statuses)],
             'revision' => ['required', 'integer', 'min:0'],
             'note' => ['required_if:status,cancelled,correction_requested', 'nullable', 'string', 'max:1000'],
+            'correction_items' => ['nullable', 'string', 'max:500', 'prohibited_unless:status,correction_requested'],
         ], ['note.required_if' => __('workflow.reason_required')]);
-        $this->workflow->review($request->user(), $application, $data['status'], $data['note'] ?? null, (int) $data['revision']);
+        $note = $data['note'] ?? null;
+        if (filled($data['correction_items'] ?? null)) {
+            $note = trim($data['correction_items'])."\n\n".$note;
+        }
+        $this->workflow->review($request->user(), $application, $data['status'], $note, (int) $data['revision']);
 
         return to_route('office.applications.show', $application)->with('success', __('workflow.review_saved'));
     }

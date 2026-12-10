@@ -42,7 +42,8 @@ class PortalDemoImportTest extends TestCase
         $this->artisan('portal:import-demo', ['--refresh-branches' => true])->assertSuccessful();
         $this->assertDatabaseHas('branches', ['id' => $branchId, 'phone' => '01700000010']);
         Http::assertSentCount(34);
-        foreach (['/', '/branches', '/contact'] as $path) {
+        $this->get('/')->assertOk()->assertSee(route('branches.index'));
+        foreach (['/branches', '/contact'] as $path) {
             $this->get($path)->assertOk()->assertSee('Jamal Khan, Chattogram 4000')->assertSee('tel:01700000010');
         }
         foreach (['/', '/about', '/management'] as $path) {

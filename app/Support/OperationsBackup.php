@@ -127,7 +127,27 @@ class OperationsBackup
             } finally {
                 $zip->close();
             }
-            if (file_exists($destination) || ! rename($restored, $destination)) {
+            $published = false;
+            for ($attempt = 0; $attempt < 5; $attempt++) {
+                if (file_exists($destination) || is_link($destination)) {
+                    break;
+                }
+                if (@rename($restored, $destination)) {
+                    $published = true;
+                    break;
+                }
+                usleep(100_000);
+            }
+            if (! $published && PHP_OS_FAMILY === 'Windows' && @mkdir($destination, 0700)) {
+                try {
+                    $published = File::copyDirectory($restored, $destination);
+                } finally {
+                    if (! $published) {
+                        File::deleteDirectory($destination);
+                    }
+                }
+            }
+            if (! $published) {
                 throw new RuntimeException('restore_exists');
             }
 

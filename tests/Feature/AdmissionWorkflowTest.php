@@ -81,11 +81,15 @@ class AdmissionWorkflowTest extends TestCase
         $this->assertStringNotContainsString($intake['student']->mobile, $export->streamedContent());
         $revision = app(AdmissionWorkflow::class)->latestAction($draft);
         $this->decision($draft, 'correction_requested', $revision)->assertUnprocessable()->assertJsonValidationErrors('note');
-        $this->decision($draft, 'correction_requested', $revision, 'Please correct the address.')->assertRedirect();
+        $this->put(route('office.applications.update', $draft->id), [
+            'status' => 'correction_requested', 'revision' => $revision,
+            'note' => 'Please correct the address.', 'correction_items' => "Present address\nIdentity document",
+        ])->assertRedirect();
         $this->assertNull($draft->refresh()->consented_at);
         $this->assertNotSame('Please correct the address.', DB::table('application_reviews')->latest('id')->value('encrypted_note'));
         $this->actingAs($intake['student'], 'web')->withSession(['web_auth_version' => $intake['student']->auth_version]);
-        $this->get(route('account.ebt.preview', $draft->id))->assertOk()->assertSeeText('Please correct the address.');
+        $this->get(route('account.ebt.preview', $draft->id))->assertOk()->assertSeeText('Please correct the address.')
+            ->assertSeeText('Present address')->assertSeeText('Identity document');
         $this->get(route('account.dashboard'))->assertOk()->assertSee(route('account.ebt.edit', $draft->id))
             ->assertSee(route('account.ebt.preview', $draft->id));
         $this->postJson($url, ['submission' => 'initial'])->assertOk()->assertJsonPath('reference', $reference);

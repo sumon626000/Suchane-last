@@ -128,7 +128,9 @@ class PortalNavigationTest extends TestCase
         ]);
 
         $this->withSession(['preferred_language' => 'en'])->get(route('home'))->assertOk()
-            ->assertSeeText('Sample course')->assertDontSeeText('Sample branch')->assertSeeText('Sample active batch');
+            ->assertSee(route('courses.index'))->assertDontSeeText('Sample branch')->assertSeeText('Sample active batch');
+        $this->get(route('courses.index'))->assertOk()->assertSeeText('Sample course')
+            ->assertSee(route('courses.show', 'sample-course'));
         $this->get(route('courses.show', 'sample-course'))->assertOk()->assertSeeText('BDT 1,250.00');
 
         DB::table('branches')->where('id', $branchId)->update(['is_active' => false]);

@@ -36,7 +36,15 @@ class CommunicationsController extends Controller
         DB::transaction(function () use ($request, $ticket, $data): void {
             $row = DB::table('support_requests')->lockForUpdate()->find($ticket) ?? abort(404);
             if ($row->status !== $data['status']) {
-                DB::table('support_requests')->where('id', $ticket)->update(['status' => $data['status'], 'updated_at' => now()]);
+                $message = json_decode(Crypt::decryptString($row->encrypted_message), true, flags: JSON_THROW_ON_ERROR);
+                $message['history'][] = [
+                    'from' => $row->status, 'to' => $data['status'],
+                    'actor' => $request->user()->name, 'at' => now()->toIso8601String(),
+                ];
+                DB::table('support_requests')->where('id', $ticket)->update([
+                    'status' => $data['status'], 'updated_at' => now(),
+                    'encrypted_message' => Crypt::encryptString(json_encode($message, JSON_THROW_ON_ERROR)),
+                ]);
                 $this->access->audit('support.status_changed', $request->user(), resource: 'support_requests', resourceId: $ticket);
             }
         });

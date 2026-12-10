@@ -20,6 +20,16 @@
                 <h2>{{ $focused->reference }}</h2>
                 <p>{{ $message['name'] ?? '' }} · <a href="mailto:{{ $message['email'] ?? '' }}">{{ $message['email'] ?? '' }}</a></p>
                 <p class="entry-text">{{ $message['message'] ?? '' }}</p>
+                @if (! empty($message['history']))
+                    <h2>{{ app()->isLocale('en') ? 'Ticket history' : 'টিকিটের ইতিহাস' }}</h2>
+                    <ol>
+                        @foreach ($message['history'] as $event)
+                            <li>{{ __('communications.'.$event['from']) }} → {{ __('communications.'.$event['to']) }} · {{ $event['actor'] }}
+                                <time datetime="{{ $event['at'] }}">{{ Carbon\CarbonImmutable::parse($event['at'])->tz('Asia/Dhaka')->format('d-m-Y H:i') }}</time>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
                 <form class="form-grid" method="post" action="{{ route('office.communications.status', $focused->id) }}">
                     @csrf
                     @method('PUT')

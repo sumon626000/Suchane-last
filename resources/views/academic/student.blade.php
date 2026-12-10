@@ -2,6 +2,17 @@
 
 @section('content')
     <div class="portal-stack student-dashboard">
+        @if ($counts->get('draft', 0) || $counts->get('correction_requested', 0))
+            <section class="panel portal-stack">
+                <h2 class="panel-heading">{{ app()->isLocale('en') ? 'Your next steps' : 'আপনার করণীয়' }}</h2>
+                @foreach (['draft', 'correction_requested'] as $actionStatus)
+                    @if ($counts->get($actionStatus, 0))
+                        <p>{{ __('workflow.'.$actionStatus) }} — {{ $counts->get($actionStatus) }}</p>
+                    @endif
+                @endforeach
+                <a class="portal-action" href="{{ route('account.ebt.index') }}">{{ __('ebt.my_applications') }} →</a>
+            </section>
+        @endif
         <section class="panel portal-stack student-hero">
             <h1 class="panel-heading" data-i18n="academic.student">{{ __('academic.student') }}</h1>
             <div class="student-identity">

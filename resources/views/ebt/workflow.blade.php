@@ -44,6 +44,10 @@
                     <span data-i18n="workflow.reason">{{ __('workflow.reason') }}</span>
                     <textarea name="note" rows="3" maxlength="1000"></textarea>
                 </label>
+                <label class="full-width">
+                    <span>{{ app()->isLocale('en') ? 'Fields or documents to correct (correction request only)' : 'সংশোধনযোগ্য তথ্য বা নথি (শুধু সংশোধনের অনুরোধে)' }}</span>
+                    <textarea name="correction_items" rows="3" maxlength="500" placeholder="{{ app()->isLocale('en') ? 'List each field or document on a separate line' : 'প্রতিটি তথ্য বা নথির নাম আলাদা লাইনে লিখুন' }}">{{ old('correction_items') }}</textarea>
+                </label>
                 <div class="full-width"><button class="portal-action" type="submit" data-i18n="workflow.decision">{{ __('workflow.decision') }}</button></div>
             </form>
         </section>
