@@ -14,7 +14,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       FTP_SERVER: ${{ secrets.FTP_SERVER }}
       FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -82,17 +82,17 @@ jobs:
           cls -1 artisan
           get .htaccess
           get artisan
-          mirror --no-perms --no-symlinks app app
+          mirror --parallel=4 --no-perms --no-symlinks app app
           !mkdir -p "$RUNNER_TEMP/hostinger-previous/bootstrap"
           get bootstrap/app.php -o bootstrap/app.php
           get bootstrap/providers.php -o bootstrap/providers.php
-          mirror --no-perms --no-symlinks config config
-          mirror --no-perms --no-symlinks database/migrations database/migrations
-          mirror --no-perms --no-symlinks database/seeders database/seeders
-          mirror --no-perms --no-symlinks lang lang
-          mirror --no-perms --no-symlinks --exclude-glob 'storage/**' public public
-          mirror --no-perms --no-symlinks resources resources
-          mirror --no-perms --no-symlinks routes routes
+          mirror --parallel=4 --no-perms --no-symlinks config config
+          mirror --parallel=4 --no-perms --no-symlinks database/migrations database/migrations
+          mirror --parallel=4 --no-perms --no-symlinks database/seeders database/seeders
+          mirror --parallel=4 --no-perms --no-symlinks lang lang
+          mirror --parallel=4 --no-perms --no-symlinks --exclude-glob 'storage/**' public public
+          mirror --parallel=4 --no-perms --no-symlinks resources resources
+          mirror --parallel=4 --no-perms --no-symlinks routes routes
           put "$RUNNER_TEMP/hostinger-release.php" -o public/$DEPLOY_ENDPOINT
           bye
           LFTP
@@ -134,7 +134,7 @@ jobs:
           set ssl:check-hostname no
           cls -1 artisan
           cls -1 public/index.php
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
+          mirror --parallel=4 --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
           bye
           LFTP
 
@@ -173,7 +173,7 @@ jobs:
           set ftp:ssl-protect-data yes
           set ssl:verify-certificate yes
           set ssl:check-hostname no
-          mirror --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
+          mirror --parallel=4 --reverse --transfer-all --overwrite --no-perms --no-symlinks . .
           bye
           LFTP
           curl --fail-with-body --silent --show-error --max-time 60 \
