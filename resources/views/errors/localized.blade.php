@@ -18,7 +18,6 @@
             <p aria-label="{{ __('errors.status_code', [], $locale) }}">{{ $status }}</p>
             <h1 id="error-heading">{{ $message['heading'] }}</h1>
             <p>{{ $message['message'] }}</p>
-            <p>{{ __('operations.reference', [], $locale) }} <bdi>{{ $reference }}</bdi></p>
             @if ($recovery === 'application')
                 <p>{{ __('operations.try_again', [], $locale) }}</p>
                 <a class="contact-action" href="{{ route('account.ebt.index') }}">{{ __('operations.continue_application', [], $locale) }}</a>

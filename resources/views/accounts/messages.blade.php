@@ -9,8 +9,5 @@
                 <li>{{ $message }}</li>
             @endforeach
         </ul>
-        @if ($reference = session('error_reference'))
-            <p><span data-i18n="operations.reference">{{ __('operations.reference') }}</span> <bdi>{{ $reference }}</bdi></p>
-        @endif
     </div>
 @endif
