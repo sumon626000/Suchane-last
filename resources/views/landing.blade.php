@@ -132,7 +132,10 @@
 
             @if ($courses->isNotEmpty())
                 <section class="panel">
-                    <h2 class="panel-heading"><a href="{{ route('courses.index') }}" data-i18n="portal.courses">{{ __('portal.courses') }}</a></h2>
+                    <a class="homepage-courses-button" href="{{ route('courses.index') }}">
+                        <span data-copy-bn="কোর্স দেখুন" data-copy-en="View courses">{{ app()->isLocale('en') ? 'View courses' : 'কোর্স দেখুন' }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
                 </section>
             @endif
 

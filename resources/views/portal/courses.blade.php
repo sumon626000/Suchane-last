@@ -13,6 +13,7 @@
                         @else
                             <img src="{{ asset('images/logo-suchana.jpg') }}" alt="{{ $course->title_bn }}" loading="lazy">
                         @endif
+                        <h2 class="homepage-course-name"><x-localized-copy :bn="$course->title_bn" :en="$course->title_en" /></h2>
                         </a>
                     </article>
                 @endforeach

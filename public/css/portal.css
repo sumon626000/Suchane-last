@@ -504,6 +504,10 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 
 .homepage-course-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .homepage-course-tile { min-width: 0; }
+.homepage-course-name { margin: 0; padding: 12px 14px 16px; font-size: 17px; line-height: 1.6; text-align: center; color: #193b26; }
+.homepage-courses-button { display: inline-flex; align-items: center; justify-content: center; gap: 22px; padding: 14px 28px; border-radius: 10px; background: var(--portal-green, #087d34); color: #fff; font-size: 20px; font-weight: 600; text-decoration: none; box-shadow: 0 4px 12px #087d3426; }
+.homepage-courses-button:hover { filter: brightness(.92); }
+.homepage-courses-button:focus-visible { outline: 3px solid #087d34; outline-offset: 4px; }
 .homepage-course-tile a { display: block; overflow: hidden; border: 1px solid #dce5de; border-radius: 10px; background: #fff; }
 .homepage-course-tile img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: 10px; box-sizing: border-box; }
 .homepage-course-tile a:focus-visible { outline: 3px solid #087d34; outline-offset: 3px; }
