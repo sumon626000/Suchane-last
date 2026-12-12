@@ -2,7 +2,7 @@
 
 return [
     'title' => 'EBT কোর্সে ভর্তি আবেদন',
-    'start' => 'EBT আবেদন শুরু করুন',
+    'start' => 'আবেদন শুরু করুন',
     'my_applications' => 'আমার EBT আবেদন',
     'draft' => 'খসড়া',
     'continue_draft' => 'খসড়া খুলুন',

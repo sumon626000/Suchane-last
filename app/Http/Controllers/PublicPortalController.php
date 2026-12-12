@@ -17,9 +17,18 @@ class PublicPortalController extends Controller
 
     public function home(): View
     {
+        $galleryImages = $this->published(PortalSection::Gallery)->limit(20)->get()
+            ->flatMap(fn ($entry) => $entry->assets->filter(fn ($asset) => $asset->isImage()))->take(40)->values();
+        $homeMediaSettings = DB::table('portal_settings')->whereIn('key', [
+            'home_gallery_enabled', 'home_gallery_autoplay', 'home_gallery_interval', 'home_social_enabled',
+            'home_video_enabled', 'home_video_url', 'home_video_label_bn', 'home_video_label_en',
+            'facebook_url', 'youtube_url', 'instagram_url', 'whatsapp_url', 'linkedin_url', 'x_url',
+        ])->pluck('value', 'key')->map(fn ($value) => json_decode($value, true))->all();
+        $storedContacts = DB::table('portal_settings')->where('key', 'emergency_contacts')->value('value');
+        $emergencyContacts = $storedContacts !== null ? json_decode($storedContacts, true) : config('emergency.contacts');
         $notices = $this->published(PortalSection::Notices)->reorder('published_at', 'desc')->orderByDesc('id')->limit(4)->get();
         $management = $this->published(PortalSection::Management)->limit(10)->get();
-        $homeFeatures = $this->published(PortalSection::HomeFeature)->limit(6)->get();
+        $homeFeatures = $this->published(PortalSection::HomeFeature)->limit(8)->get();
         $homepageLogos = $this->published(PortalSection::HomepageLogo)->get();
         $introduction = $this->published(PortalSection::About)->whereNotNull('body_bn')->first();
         $courses = DB::table('courses')->where('is_active', true)->orderBy('position')->orderBy('id')
@@ -44,7 +53,7 @@ class PublicPortalController extends Controller
 
         return view('landing', compact(
             'notices', 'management', 'homeFeatures', 'homepageLogos', 'batches', 'introduction',
-            'courses', 'coursePhotos', 'overview',
+            'courses', 'coursePhotos', 'overview', 'emergencyContacts', 'galleryImages', 'homeMediaSettings',
         ));
     }
 

@@ -90,8 +90,18 @@
                             <h2>
                                 @if ($icon = $feature->assets->first())
                                     <img src="{{ route('portal.media', $icon) }}" alt="" width="42" height="42" loading="lazy">
+                                @elseif (in_array($feature->slug, ['right-to-information', 'laws-and-policies'], true))
+                                    <span class="home-feature-icon information-feature-icon" aria-hidden="true">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                            @if ($feature->slug === 'right-to-information')
+                                                <circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10v.1M3 12H1m22 0h-2M12 1v2m0 18v2" />
+                                            @else
+                                                <path d="M12 3v17M5 21h14M3 7h18M6 7l-4 8h8L6 7Zm12 0-4 8h8l-4-8Z" />
+                                            @endif
+                                        </svg>
+                                    </span>
                                 @else
-                                    <span class="home-feature-icon" aria-hidden="true">{{ ['▤', '✓', '✦', '☷', '↗', '◇'][$loop->index] }}</span>
+                                    <span class="home-feature-icon" aria-hidden="true">{{ ['▤', '✓', '✦', '☷', '↗', '◇'][$loop->index % 6] }}</span>
                                 @endif
                                 @if ($feature->destination_url)
                                     <a href="{{ $feature->destination_url }}"><x-localized-copy :bn="$feature->title_bn" :en="$feature->title_en" /></a>
@@ -119,6 +129,8 @@
                     @endforeach
                 </section>
             @endif
+
+            <x-home-media :images="$galleryImages" :settings="$homeMediaSettings" />
 
             <section class="panel">
                 <h2 class="panel-heading" data-i18n="landing.about">{{ __('landing.about') }}</h2>
@@ -188,6 +200,11 @@
             @if ($management->isNotEmpty())
                 <a class="portal-action" href="{{ route('portal.section', 'management') }}" data-i18n="portal.all_management">{{ __('portal.all_management') }}</a>
             @endif
+            <x-emergency-contacts :contacts="$emergencyContacts" />
         </aside>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/home-gallery.js') }}?v={{ filemtime(public_path('js/home-gallery.js')) }}" type="module"></script>
+@endpush

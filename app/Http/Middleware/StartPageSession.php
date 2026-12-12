@@ -23,6 +23,12 @@ class StartPageSession extends StartSession
                 && in_array($contentType, ['text/html', 'application/xhtml+xml'], true)
                 && $disposition !== 'attachment');
 
+            if (in_array($contentType, ['text/html', 'application/xhtml+xml'], true)) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+                $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
+                $response->setVary('Cookie', false);
+            }
+
             return $response;
         });
     }

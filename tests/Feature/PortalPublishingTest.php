@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\PortalAsset;
 use App\Models\PortalEntry;
 use App\Models\User;
 use App\Support\PortalSection;
 use Database\Seeders\HomeFeatureSeeder;
 use Database\Seeders\HomepageLogoSeeder;
+use Database\Seeders\PublicInformationFeatureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -293,6 +295,98 @@ class PortalPublishingTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('accent_color');
         $this->assertSame('teal', json_decode(DB::table('portal_settings')->where('key', 'accent_color')->value('value'), true));
         $this->actingAsGuest('office')->put($url, ['accent_color' => 'blue'])->assertRedirect(route('office.login'));
+    }
+
+    public function test_admin_can_customize_emergency_contacts_and_remove_all_without_restoring_defaults(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $url = route('portal-admin.settings.update');
+        $settings = ['support_email' => 'support@example.test', 'default_theme' => 'light'];
+        $this->get(route('portal-admin.settings.edit'))->assertOk()->assertSee('data-emergency-add', false);
+        $this->put($url, $settings + ['emergency_contacts_present' => 1, 'emergency_contacts' => [
+            4 => ['০১৭১২৩৪৫৬৭৮', 'প্রশিক্ষণ সহায়তা', 'Training help'],
+        ]])->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertSee('tel:01712345678', false)
+            ->assertSee('Training help')->assertDontSee('tel:999', false);
+        $this->put($url, $settings)->assertRedirect();
+        $this->get(route('home'))->assertSee('tel:01712345678', false);
+        $this->put($url, $settings + ['emergency_contacts_present' => 1])->assertRedirect();
+        $this->get(route('home'))->assertDontSee('tel:01712345678', false)->assertDontSee('id="emergency-heading"', false);
+    }
+
+    public function test_emergency_contact_updates_reject_invalid_numbers_and_require_office_access(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $url = route('portal-admin.settings.update');
+        $settings = ['support_email' => 'support@example.test', 'default_theme' => 'light'];
+        foreach (['javascript:alert(1)', '12', '999;123', '999#'] as $number) {
+            $this->putJson($url, $settings + ['emergency_contacts' => [[$number, 'সহায়তা', 'Help']]])
+                ->assertUnprocessable()->assertJsonValidationErrors('emergency_contacts.0.0');
+        }
+        $this->putJson($url, $settings + ['emergency_contacts' => [['999', '', 'Help']]])
+            ->assertUnprocessable()->assertJsonValidationErrors('emergency_contacts.0.1');
+        $this->assertDatabaseMissing('portal_settings', ['key' => 'emergency_contacts']);
+        $this->actingAsGuest('office')->put($url, $settings + ['emergency_contacts' => []])->assertRedirect(route('office.login'));
+    }
+
+    public function test_information_cards_are_visible_with_existing_cards_and_link_to_editable_public_sections(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $this->seed(HomeFeatureSeeder::class);
+        $this->seed(PublicInformationFeatureSeeder::class);
+        $this->get(route('home'))->assertOk()->assertSeeText('তথ্য অধিকার')->assertSeeText('আইন ও নীতিমালা');
+        foreach (['information-officers', 'information-forms', 'information-rights', 'laws', 'regulations'] as $section) {
+            $this->get(route('portal.section', $section))->assertOk();
+        }
+        $this->post(route('portal-admin.contents.store'), $this->notice([
+            'kind' => 'information-officers', 'slug' => 'designated-officer',
+            'title_bn' => 'দায়িত্বপ্রাপ্ত কর্মকর্তা', 'title_en' => 'Designated officer', 'publication' => 'publish',
+        ]))->assertRedirect();
+        $this->get(route('portal.section', 'information-officers'))->assertOk()->assertSeeText('দায়িত্বপ্রাপ্ত কর্মকর্তা');
+        $this->get(route('portal.entry', ['section' => 'information-officers', 'slug' => 'designated-officer']))->assertOk();
+        $card = PortalEntry::where('kind', 'home-features')->where('slug', 'right-to-information')->sole();
+        $card->update(['title_bn' => 'সম্পাদিত তথ্য অধিকার']);
+        $this->seed(PublicInformationFeatureSeeder::class);
+        $this->assertSame('সম্পাদিত তথ্য অধিকার', $card->fresh()->title_bn);
+        $this->assertSame(8, PortalEntry::where('kind', 'home-features')->count());
+    }
+
+    public function test_home_gallery_uses_published_images_and_admin_controls_social_video_and_visibility(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $gallery = PortalEntry::factory()->published()->create(['kind' => PortalSection::Gallery]);
+        $first = PortalAsset::factory()->for($gallery, 'entry')->create(['media_type' => 'image/jpeg']);
+        PortalAsset::factory()->for($gallery, 'entry')->create(['media_type' => 'image/png']);
+        $draft = PortalEntry::factory()->create(['kind' => PortalSection::Gallery, 'published_at' => null]);
+        $hidden = PortalAsset::factory()->for($draft, 'entry')->create(['media_type' => 'image/jpeg']);
+        $url = route('portal-admin.settings.update');
+        $settings = ['support_email' => 'help@example.test', 'default_theme' => 'light'];
+        $this->put($url, $settings + [
+            'home_gallery_enabled' => '1', 'home_gallery_autoplay' => '0', 'home_gallery_interval' => '7',
+            'home_social_enabled' => '1', 'home_video_enabled' => '1',
+            'home_video_url' => 'https://www.youtube.com/watch?v=example',
+            'home_video_label_bn' => 'প্রশিক্ষণের ভিডিও দেখুন', 'home_video_label_en' => 'Watch training video',
+            'youtube_url' => 'https://www.youtube.com/@suchana',
+        ])->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertSee('data-home-gallery', false)->assertSee('data-interval="7000"', false)
+            ->assertSee('data-autoplay="0"', false)->assertSee(route('portal.media', $first))
+            ->assertDontSee(route('portal.media', $hidden))->assertSee('data-gallery-thumb="1"', false)
+            ->assertSee('class="home-social-icons"', false)->assertSee('https://www.youtube.com/@suchana')
+            ->assertSee('https://www.youtube.com/watch?v=example')->assertSeeText('প্রশিক্ষণের ভিডিও দেখুন');
+        $this->get(route('portal-admin.settings.edit'))->assertOk()->assertSee('name="home_gallery_interval"', false);
+        $this->put($url, $settings + ['home_gallery_enabled' => '0', 'home_social_enabled' => '0', 'home_video_enabled' => '0'])->assertRedirect();
+        $this->get(route('home'))->assertOk()->assertDontSee('data-home-gallery', false)
+            ->assertDontSee('class="home-social-icons"', false)->assertDontSee('class="home-video-link"', false);
+    }
+
+    public function test_home_media_settings_reject_unsafe_links_and_out_of_range_intervals(): void
+    {
+        $this->asVerifiedOffice($this->editor());
+        $this->putJson(route('portal-admin.settings.update'), [
+            'support_email' => 'help@example.test', 'default_theme' => 'light',
+            'home_video_url' => 'javascript:alert(1)', 'linkedin_url' => 'data:text/html,unsafe', 'home_gallery_interval' => 1,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['home_video_url', 'linkedin_url', 'home_gallery_interval']);
+        $this->assertDatabaseMissing('portal_settings', ['key' => 'home_video_url']);
     }
 
     private function editor(bool $active = true): User

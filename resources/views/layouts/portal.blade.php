@@ -51,7 +51,14 @@
                         @endif
                     </a>
                 @else
-                    <a href="{{ route('login') }}" data-i18n="accounts.login">{{ __('accounts.login') }}</a>
+                    <a class="utility-login" href="{{ route('login') }}">
+                        <span class="utility-login-icon" aria-hidden="true">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11m-4-4 4 4-4 4" />
+                            </svg>
+                        </span>
+                        <span data-i18n="accounts.login">{{ __('accounts.login') }}</span>
+                    </a>
                 @endif
                 <button type="button" hidden data-theme-toggle data-i18n="portal.theme_switch" aria-label="{{ __('portal.theme') }}" data-i18n-aria-label="portal.theme">{{ __('portal.theme_switch') }}</button>
                 <x-language-switch />

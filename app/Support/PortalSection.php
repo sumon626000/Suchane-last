@@ -9,6 +9,11 @@ enum PortalSection: string
     case Notices = 'notices';
     case Downloads = 'downloads';
     case Policies = 'policies';
+    case InformationOfficers = 'information-officers';
+    case InformationForms = 'information-forms';
+    case InformationRights = 'information-rights';
+    case Laws = 'laws';
+    case Regulations = 'regulations';
     case Gallery = 'gallery';
     case Partners = 'partners';
     case Research = 'research';

@@ -2,7 +2,7 @@
 
 return [
     'title' => 'EBT Course Admission Application',
-    'start' => 'Open EBT application',
+    'start' => 'Start application',
     'my_applications' => 'My EBT applications',
     'draft' => 'Draft',
     'continue_draft' => 'Open draft',

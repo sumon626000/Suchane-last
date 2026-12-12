@@ -108,6 +108,24 @@ class AccountSecurityTest extends TestCase
             ->assertRedirectToRoute('register')->assertSessionHasErrors(['email', 'password'])->assertSessionHasInput('name', 'Sample student');
     }
 
+    public function test_mobile_desktop_mode_changes_keep_the_same_logged_in_session(): void
+    {
+        $user = User::factory()->create(['password' => 'A test passphrase']);
+        $mobile = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36';
+        $desktop = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36';
+        $this->withHeader('User-Agent', $mobile)->post(route('login.store'), [
+            'login' => $user->email, 'password' => 'A test passphrase',
+        ])->assertRedirectToRoute('account.profile');
+        $this->withCookie(config('session.cookie'), session()->getId());
+        foreach ([$desktop, $mobile, $desktop] as $agent) {
+            Auth::forgetGuards();
+            $this->withHeader('User-Agent', $agent)->get(route('account.profile'))->assertOk()->assertSeeText($user->name);
+            $this->assertAuthenticatedAs($user, 'web');
+            $this->get(route('home'))->assertOk()->assertHeader('X-LiteSpeed-Cache-Control', 'no-cache')
+                ->assertHeader('Vary', 'Cookie')->assertHeader('Cache-Control', 'no-store, private');
+        }
+    }
+
     public function test_remember_cookie_is_opt_in_and_is_disabled_when_credentials_are_revoked(): void
     {
         $user = User::factory()->create(['password' => 'A test passphrase']);

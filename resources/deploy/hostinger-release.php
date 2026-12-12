@@ -103,6 +103,10 @@ try {
         if (Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\DemoAdmissionSessionsSeeder', '--force' => true]) !== 0) {
             throw new RuntimeException($step);
         }
+        $step = 'public_information';
+        if (Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\PublicInformationFeatureSeeder', '--force' => true]) !== 0) {
+            throw new RuntimeException($step);
+        }
         $step = 'resume';
         Artisan::call('up');
         echo json_encode(['ok' => true, 'phase' => $phase, 'demo_sessions' => DB::table('admission_sessions')->where('code', 'like', 'demo-driving-session-%')->count()], JSON_THROW_ON_ERROR);

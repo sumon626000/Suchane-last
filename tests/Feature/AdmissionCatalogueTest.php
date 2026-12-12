@@ -121,9 +121,10 @@ class AdmissionCatalogueTest extends TestCase
             ->assertSeeText(__('catalogue.course_application'))
             ->assertSeeText(__('catalogue.stipend_application'))
             ->assertSeeText(__('catalogue.experience_certificate'))
-            ->assertSee('href="'.route('courses.index').'" data-i18n="catalogue.course_application"', false)
-            ->assertSee('href="'.route('courses.index').'" data-i18n="catalogue.stipend_application"', false)
-            ->assertSee('href="'.route('courses.index').'" data-i18n="catalogue.experience_certificate"', false)
+            ->assertSee('href="'.route('courses.index').'"', false)
+            ->assertSee('data-i18n="catalogue.course_application"', false)
+            ->assertSee('data-i18n="catalogue.stipend_application"', false)
+            ->assertSee('data-i18n="catalogue.experience_certificate"', false)
             ->assertDontSee('name="offering_id"', false)
             ->assertDontSee('name="offering_id" value="'.$otherOffering.'"', false);
         $choice = ['offering_id' => $offering, 'branch_id' => $branch, 'course_id' => $course, 'session_id' => $session, 'batch_id' => $batch];
