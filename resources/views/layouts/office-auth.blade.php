@@ -20,7 +20,7 @@
 <body>
     <a class="skip-link" href="#content" data-i18n="landing.skip">{{ __('landing.skip') }}</a>
     <header class="portal-shell utility-bar">
-        <a class="wordmark" href="{{ route('office.entry') }}">SMTTI</a>
+        <a class="wordmark" href="{{ route('office.entry') }}">Suchana</a>
         <div class="utility-actions">
             <a href="{{ route('home') }}" data-i18n="portal.back_to_site">{{ __('portal.back_to_site') }}</a>
             <x-language-switch />

@@ -9,7 +9,7 @@
             $message = __($status >= 500 ? 'errors.server' : 'errors.client', [], $locale);
         }
     @endphp
-    <title>{{ $message['heading'] }} · SMTTI</title>
+    <title>{{ $message['heading'] }} · Suchana</title>
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
 <body>

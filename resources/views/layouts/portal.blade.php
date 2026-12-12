@@ -37,7 +37,7 @@
     <p class="portal-shell connection-notice" data-connection-notice data-i18n="pwa.notice" role="status" hidden>{{ __('pwa.notice') }}</p>
     <header class="portal-shell" id="page-top" tabindex="-1">
         <div class="utility-bar">
-            <a href="{{ route('home') }}" class="wordmark">SMTTI</a>
+            <a href="{{ route('home') }}" class="wordmark">Suchana</a>
             <div class="utility-actions">
                 @if ($portalAccount)
                     <a class="account-avatar-link" href="{{ route('account.profile') }}" aria-label="{{ __('accounts.profile') }}" data-i18n-aria-label="accounts.profile">
