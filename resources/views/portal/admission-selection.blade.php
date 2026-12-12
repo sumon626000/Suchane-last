@@ -24,23 +24,12 @@
             @if ($expired)
                 <p class="form-message" data-i18n="catalogue.selection_expired">{{ __('catalogue.selection_expired') }}</p>
             @endif
-            @forelse ($offerings as $offering)
-                <article class="item-card portal-stack">
-                    <h2><x-localized-copy :bn="$offering->course_bn" :en="$offering->course_en" /></h2>
-                    <p><x-localized-copy :bn="$offering->session_bn" :en="$offering->session_en" /></p>
-                    <a class="text-link" href="{{ route('courses.show', $offering->course_code) }}" data-i18n="portal.course_details">{{ __('portal.course_details') }}</a>
-                    @php($options = $batches->get($offering->id, collect()))
-                    @if ($options->isEmpty() || $options->contains(fn ($batch) => $batch->occupied < $batch->capacity))
-                        @include('portal.offering-selection', ['offering' => $offering, 'options' => $options])
-                    @else
-                        <p class="metadata" data-i18n="catalogue.batch_unavailable">{{ __('catalogue.batch_unavailable') }}</p>
-                    @endif
-                </article>
-            @empty
-                <p data-i18n="catalogue.no_current_offerings">{{ __('catalogue.no_current_offerings') }}</p>
-            @endforelse
-            {{ $offerings->links('portal.pagination') }}
+            <nav class="portal-stack" aria-label="{{ __('catalogue.application_options') }}" data-i18n-aria-label="catalogue.application_options">
+                @foreach (['course_application', 'stipend_application', 'experience_certificate'] as $option)
+                    <a class="portal-action" href="{{ route('courses.index') }}" data-i18n="catalogue.{{ $option }}">{{ __('catalogue.'.$option) }}</a>
+                @endforeach
+            </nav>
         @endif
-        <a class="portal-action" href="{{ route('courses.index') }}" data-i18n="portal.courses">{{ __('portal.courses') }}</a>
+
     </section>
 @endsection

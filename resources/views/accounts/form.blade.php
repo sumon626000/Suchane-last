@@ -78,9 +78,6 @@
                 @elseif (in_array($screen, ['login', 'office_login'], true))
                     <x-account-field name="password" label="password" type="password" autocomplete="current-password" maxlength="160" />
                 @endif
-                @if (in_array($screen, ['register', 'reset', 'reset_code', 'login'], true))
-                    <button type="button" class="portal-action password-visibility" data-password-toggle aria-pressed="false" data-i18n="accounts.password_show" hidden>{{ __('accounts.password_show') }}</button>
-                @endif
                 @if ($screen === 'login')
                     <label class="field-checkbox">
                         <input name="remember" type="checkbox" value="1" @checked(old('remember'))>
@@ -104,7 +101,6 @@
             <div class="form-actions">
                 <a class="text-link" href="{{ route('password.request') }}" data-i18n="accounts.forgot">{{ __('accounts.forgot') }}</a>
                 <a class="text-link" href="{{ route('register') }}" data-i18n="accounts.register">{{ __('accounts.register') }}</a>
-                <a class="text-link" href="{{ route('office.entry') }}" data-i18n="accounts.office_login">{{ __('accounts.office_login') }}</a>
             </div>
         @endif
         @if ($screen === 'reset_code')

@@ -745,7 +745,13 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 .masthead-bilingual-title > span { display: block; }
 .masthead-bilingual-title > [lang="en"] { margin-block-start: .35rem; font-size: .7em; }
 .masthead-toggle { background: #102719d9; color: #fff; border: 1px solid #fffc; border-radius: .4rem; padding: .3rem .65rem; margin-block-start: .7rem; font: inherit; cursor: pointer; }
-.password-visibility { justify-self: start; }
+.password-input { display: block; position: relative; }
+.password-input input { padding-left: 3.25rem; }
+.password-visibility { position: absolute; left: .25rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: .3rem; background: transparent; color: var(--ink); cursor: pointer; }
+.password-visibility[hidden] { display: none; }
+.password-visibility:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+.password-eye-slash { display: none; }
+.password-visibility[aria-pressed="true"] .password-eye-slash { display: block; }
 .student-identity, .student-section-title, .student-shortcuts {
     display: flex;
     flex-wrap: wrap;

@@ -32,5 +32,6 @@
     </main>
     <script type="application/json" id="language-catalog">@json($languageCatalog)</script>
     <script src="{{ asset('js/language-switch.js') }}?v={{ filemtime(public_path('js/language-switch.js')) }}" type="module"></script>
+    <script src="{{ asset('js/account-forms.js') }}?v={{ filemtime(public_path('js/account-forms.js')) }}" type="module"></script>
 </body>
 </html>

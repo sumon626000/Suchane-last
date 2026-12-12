@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'application_options' => 'Application options',
+    'course_application' => 'Course application',
+    'stipend_application' => 'Stipend application',
+    'experience_certificate' => 'Experience certificate',
     'publication_checklist' => 'Course page visibility',
     'session_setup_hint' => 'Saving creates a draft. Add an active branch/course offering, publish a form version, then publish this session. Published upcoming sessions appear with their opening date; applications begin when the session opens.',
     'missing_active_offer' => 'Add an active offering for an active branch and course.',
