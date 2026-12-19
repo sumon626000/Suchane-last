@@ -11,12 +11,16 @@
         @if ($selection)
             <p class="form-message" role="status" data-i18n="catalogue.selection_saved">{{ __('catalogue.selection_saved') }}</p>
             <dl class="item-details">
-                @foreach (['branch' => ['portal.branch_name', 'name'], 'course' => ['catalogue.courses', 'title'], 'session' => ['catalogue.sessions', 'title'], 'batch' => ['catalogue.batches', 'title']] as $type => [$label, $field])
+                @foreach (['branch' => ['portal.branch_name', 'name'], 'course' => ['catalogue.courses', 'title'], 'batch' => ['catalogue.batches', 'title']] as $type => [$label, $field])
                     @if ($selection[$type])
                         <dt data-i18n="{{ $label }}">{{ __($label) }}</dt>
                         <dd><x-localized-copy :bn="$selection[$type]->{$field.'_bn'}" :en="$selection[$type]->{$field.'_en'}" /></dd>
                     @endif
                 @endforeach
+                @if (filled($selection['course']?->level))
+                    <dt data-i18n="catalogue.level">{{ __('catalogue.level') }}</dt>
+                    <dd>{{ $selection['course']->level }}</dd>
+                @endif
             </dl>
             <form method="post" action="{{ route('account.ebt.start') }}">
                 @csrf

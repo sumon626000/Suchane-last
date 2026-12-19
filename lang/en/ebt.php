@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'title' => 'EBT Course Admission Application',
+    'title' => 'Course Admission Application',
     'start' => 'Start application',
-    'my_applications' => 'My EBT applications',
+    'my_applications' => 'My Course Applications',
     'draft' => 'Draft',
     'continue_draft' => 'Open draft',
     'browse' => 'Browse courses',
-    'none' => 'There are no EBT drafts yet. Choose a branch and batch from an open course.',
+    'none' => 'There are no course application drafts yet. Choose a branch and batch from an open course.',
     'select_first' => 'Choose an offering and batch from an open course first.',
     'draft_readonly' => 'This session or branch is closed for editing. You can still preview saved information.',
     'policy_changed' => 'The session has a new form version. Select the course again to open a draft under the current version.',
@@ -121,8 +121,10 @@ return [
     'saved' => 'Draft saved.',
     'save' => 'Save draft',
     'review' => 'Check and preview',
+    'submit_help' => 'Submitting sends the application to the office review queue.',
     'preview' => 'Application preview',
-    'print' => 'Print',
+    'print' => 'Download PDF / Print',
+    'pdf_hint' => 'Choose “Save as PDF” in the print dialog to download a copy.',
     'version' => 'Form version',
     'accepted_at' => 'Consent recorded',
     'preview_ready' => 'The fields and documents passed validation and consent was recorded.',

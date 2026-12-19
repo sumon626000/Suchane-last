@@ -61,7 +61,12 @@
                 <div class="form-actions">
                     <button form="ebt-details" class="portal-action" name="intent" value="save" type="submit" formnovalidate data-i18n="ebt.save">{{ __('ebt.save') }}</button>
                     <button form="ebt-details" class="portal-action" name="intent" value="review" type="submit" data-i18n="ebt.review">{{ __('ebt.review') }}</button>
+                    @php
+                        $submitLabel = $draft->status === 'correction_requested' ? 'resubmit' : 'submit';
+                    @endphp
+                    <button form="ebt-details" class="portal-action" name="intent" value="submit" type="submit" data-i18n="workflow.{{ $submitLabel }}">{{ __('workflow.'.$submitLabel) }}</button>
                 </div>
+                <p class="metadata" data-i18n="ebt.submit_help">আবেদন জমা দিলে এটি অফিসের পর্যালোচনার তালিকায় যাবে।</p>
             </section>
         @endif
     </div>

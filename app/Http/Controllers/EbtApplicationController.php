@@ -69,11 +69,13 @@ class EbtApplicationController extends Controller
     {
         $this->drafts->owned($application, $request->user());
         $input = $request->validate([
-            'intent' => ['required', 'in:save,review'], 'revision' => ['required', 'string', 'size:64'],
+            'intent' => ['required', 'in:save,review,submit'], 'revision' => ['required', 'string', 'size:64'],
             'fields' => ['required', 'array'],
         ]);
         $review = $input['intent'] === 'review';
-        $draft = DB::transaction(function () use ($request, $application, $input, $review): Application {
+        $submit = $input['intent'] === 'submit';
+        $checkBeforeSubmission = $review || $submit;
+        $draft = DB::transaction(function () use ($request, $application, $input, $review, $checkBeforeSubmission): Application {
             $actor = $request->user();
             $draft = $this->drafts->owned($application, $actor, lock: true);
             DB::table('admission_sessions')->where('id', $draft->admission_session_id)->lockForUpdate()->first();
@@ -83,8 +85,8 @@ class EbtApplicationController extends Controller
                 throw ValidationException::withMessages(['revision' => __('ebt.stale_edit')]);
             }
             $saved = $draft->encrypted_form_data ?? [];
-            $data = $this->fields->validate($input['fields'], $saved, $policy, $review);
-            if ($review) {
+            $data = $this->fields->validate($input['fields'], $saved, $policy, $checkBeforeSubmission);
+            if ($checkBeforeSubmission) {
                 $request->validate(['consent' => ['accepted']], ['consent.accepted' => __('ebt.consent_required')]);
                 $this->workflow->requireDocuments($draft, $policy, $data);
             }
@@ -93,23 +95,34 @@ class EbtApplicationController extends Controller
             $draft->forceFill([
                 'encrypted_form_data' => $data,
                 'admission_snapshot' => $snapshot,
-                'consented_at' => $review ? now() : ($data === $saved ? $draft->consented_at : null),
+                'consented_at' => $checkBeforeSubmission ? now() : ($data === $saved ? $draft->consented_at : null),
             ])->save();
-            $this->access->audit($review ? 'ebt.form_checked' : 'ebt.draft_saved', $actor, resource: 'applications', resourceId: $application);
+            $this->access->audit($checkBeforeSubmission ? 'ebt.form_checked' : 'ebt.draft_saved', $actor, resource: 'applications', resourceId: $application);
 
             return $draft;
         }, 3);
 
-        $target = route($review ? 'account.ebt.preview' : 'account.ebt.edit', $draft->id);
+        $message = __('ebt.saved');
+        if ($submit) {
+            $correction = $draft->status === 'correction_requested';
+            $draft = $this->workflow->submit(
+                $request->user(),
+                $draft->id,
+                $correction ? 'correction' : 'initial',
+                $correction ? $this->workflow->latestAction($draft) : null,
+            );
+            $message = __('workflow.confirmed');
+        }
+        $target = route($review || $submit ? 'account.ebt.preview' : 'account.ebt.edit', $draft->id);
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => __('ebt.saved'), 'revision' => $this->drafts->revision($draft),
+                'message' => $message, 'revision' => $this->drafts->revision($draft),
                 'age' => $draft->encrypted_form_data['age'] ?? null, 'ready' => $draft->consented_at !== null,
-                'redirect' => $review ? $target : null,
+                'redirect' => $review || $submit ? $target : null,
             ]);
         }
 
-        return redirect()->to($target)->with('success', __('ebt.saved'));
+        return redirect()->to($target)->with('success', $message);
     }
 
     public function preview(Request $request, int $application, ApplicationPayments $payments): View

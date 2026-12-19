@@ -14,7 +14,10 @@
                 @else
                     <a class="text-link" href="{{ route('account.ebt.index') }}" data-i18n="ebt.my_applications">{{ __('ebt.my_applications') }}</a>
                 @endif
-                <button class="portal-action" type="button" data-ebt-print hidden data-i18n="ebt.print">{{ __('ebt.print') }}</button>
+                <span class="pdf-download-option">
+                    <button class="portal-action" type="button" data-ebt-print hidden data-i18n="ebt.print">{{ __('ebt.print') }}</button>
+                    <small data-i18n="ebt.pdf_hint">প্রিন্ট ডায়ালগে “Save as PDF” নির্বাচন করুন।</small>
+                </span>
             </div>
             <h1 class="panel-heading" data-i18n="ebt.title">{{ __('ebt.title') }}</h1>
             @unless ($office ?? false)

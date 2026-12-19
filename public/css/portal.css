@@ -613,6 +613,8 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 .home-feature-card ul { margin: 0; padding-inline-start: 1.2rem; }
 .home-feature-card li + li { margin-block-start: .25rem; }
 .home-feature-card a { text-underline-offset: .18em; }
+.pdf-download-option { display: inline-grid; justify-items: start; gap: .2rem; }
+.pdf-download-option small { color: var(--muted); }
 .homepage-overview {
     margin-block-end: 1rem;
 }
@@ -822,7 +824,7 @@ h1.panel-heading { font-size: clamp(1.4rem, 3vw, 1.8rem); }
 .application-option:hover, .admission-dashboard-button:hover { border-color: var(--green); box-shadow: 0 3px 12px #0000000a; }
 .application-option:focus-visible, .admission-dashboard-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 @media (max-width: 380px) { .application-option { gap: .6rem; padding: .8rem; } .application-option-icon { flex-basis: 38px; height: 38px; } }
-.information-feature-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--rule); border-radius: 50%; width: 52px; height: 52px; color: var(--green); background: var(--surface); }
+.information-feature-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 42px; border: 0; border-radius: 50%; width: 42px; height: 42px; color: #fff; background: #1d3fa5; }
 .home-gallery { min-width: 0; }
 .home-gallery-stage { overflow: hidden; border-radius: .6rem; background: #111; }
 .home-gallery-stage [hidden] { display: none; }

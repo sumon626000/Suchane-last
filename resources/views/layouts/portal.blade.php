@@ -89,7 +89,10 @@
                     <span lang="en">{{ $settings['hero_title_en'] ?? __('landing.institute', [], 'en') }}</span>
                 </h1>
             @else
-                <p class="masthead-name" data-i18n="landing.institute">{{ __('landing.institute') }}</p>
+                <p class="masthead-name masthead-bilingual-title">
+                    <span lang="bn">{{ $settings['hero_title_bn'] ?? __('landing.institute', [], 'bn') }}</span>
+                    <span lang="en">{{ $settings['hero_title_en'] ?? __('landing.institute', [], 'en') }}</span>
+                </p>
             @endif
                 @if ($mastheadImages->count() > 1)
                     <button class="masthead-toggle" type="button" data-masthead-toggle data-i18n="portal.masthead_pause" hidden>{{ __('portal.masthead_pause') }}</button>
